@@ -1,0 +1,4465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RVM Master Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <style>
+    /* ================== RESPONSIVE STYLES ================== */
+    .container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    @media(min-width: 768px) {
+      .container {
+        flex-direction: row;
+      }
+    }
+    
+    img, video {
+      max-width: 100%;
+      height: auto;
+    }
+    
+    /* ================== BASE STYLES ================== */
+    body { 
+      margin: 0; 
+      font-family: Arial, sans-serif; 
+      transition: all 0.3s ease;
+    }
+    
+    /* ================== LOGIN PAGE ================== */
+    #login-page {
+      background: url("doc.png") no-repeat center center;
+      background-size: cover;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+    
+    .login-container { 
+      background: #fff; 
+      padding: 30px 20px;
+      border-radius: 8px; 
+      width: 90%;
+      max-width: 380px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2); 
+      text-align: center; 
+      position: relative; 
+      z-index: 1; 
+    }
+    
+    @media (min-width: 768px) {
+      .login-container {
+        padding: 40px;
+      }
+    }
+    
+    .login-container img { 
+      width: 100px; 
+      margin-bottom: 10px; 
+    }
+    
+    .login-container h2 { 
+      font-size: 20px; 
+      margin: 10px 0; 
+      color: #2c3e75; 
+    }
+    
+    .login-container p { 
+      font-size: 14px; 
+      color: #666; 
+      margin-bottom: 20px; 
+    }
+    
+    .login-container label { 
+      display: block; 
+      text-align: left; 
+      font-size: 14px; 
+      margin-bottom: 5px; 
+      color: #333; 
+    }
+    
+    .login-container input[type="text"], 
+    .login-container input[type="password"] { 
+      width: 100%; 
+      padding: 10px; 
+      border: 1px solid #ddd; 
+      border-radius: 5px; 
+      margin-bottom: 15px; 
+      font-size: 14px; 
+      box-sizing: border-box;
+    }
+    
+    .remember-me { 
+      display: flex; 
+      align-items: center; 
+      margin-bottom: 20px; 
+      font-size: 14px; 
+      color: #444; 
+    }
+    
+    .remember-me input { 
+      margin-right: 8px; 
+    }
+    
+    .login-container button { 
+      width: 100%; 
+      padding: 12px; 
+      border: none; 
+      border-radius: 5px; 
+      background: #009688; 
+      color: white; 
+      font-size: 16px; 
+      cursor: pointer; 
+      transition: background 0.3s;
+    }
+    
+    .login-container button:hover { 
+      background: #00796b; 
+    }
+    
+    /* ================== LAYOUT STYLES ================== */
+    .hidden {
+      display: none !important;
+    }
+    
+    #login-page {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1000;
+    }
+    
+    #main-wrapper {
+      position: relative;
+      z-index: 1;
+    }
+    
+    /* ================== SIDEBAR STYLES ================== */
+    aside {
+      background-color: rgb(48, 72, 156) !important;
+      height: 100vh;
+      max-height: 100vh;
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 40;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      width: 280px;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    aside.active {
+      transform: translateX(0);
+    }
+    
+    @media (min-width: 1024px) {
+      aside {
+        transform: translateX(0) !important;
+        position: relative;
+      }
+      .overlay {
+        display: none !important;
+      }
+    }
+    
+    aside::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    aside::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+    }
+    
+    aside::-webkit-scrollbar-thumb {
+      background: rgba(11, 151, 104, 0.7);
+      border-radius: 4px;
+    }
+    
+    aside::-webkit-scrollbar-thumb:hover {
+      background: rgba(11, 151, 104, 1);
+    }
+    
+    aside li:hover {
+      background-color: rgba(11, 151, 104, 0.7) !important;
+    }
+    
+    aside li.active {
+      background-color: rgb(11, 151, 104) !important;
+    }
+    
+    
+    /* ================== TABLE STYLES ================== */
+    .table-scroll {
+      max-height: 400px;
+      overflow-y: auto;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      min-width: 800px;
+    }
+    
+    @media (max-width: 767px) {
+      .table-scroll {
+        max-height: 500px;
+      }
+      
+      table {
+        font-size: 14px;
+        min-width: 600px;
+      }
+      
+      th, td {
+        padding: 8px 4px;
+      }
+    }
+    
+    /* ================== CARD STYLES ================== */
+    .dashboard-card {
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      transition: all 0.3s;
+      background: white;
+      height: 100%;
+    }
+    
+    .dashboard-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    }
+    
+    .dashboard-card i {
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+    }
+    
+    .help-card {
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.3s;
+      cursor: pointer;
+      background: #f8f9fa;
+      height: 100%;
+    }
+    
+    .help-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    
+    .help-card i {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      color: #0d6efd;
+    }
+    
+    /* ================== BUTTON STYLES ================== */
+    .btn-primary {
+      background-color: rgb(48, 72, 156) !important;
+      border-color: rgb(48, 72, 156) !important;
+    }
+    
+    .btn-danger {
+      background-color: #dc3545 !important;
+      border-color: #dc3545 !important;
+    }
+    
+    .btn-with-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    
+    @media (max-width: 767px) {
+      .btn-with-icon {
+        font-size: 12px;
+        padding: 8px 12px;
+      }
+    }
+    
+   /* ================== MODAL STYLES ================== */
+    .modal-content {
+      border: none;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    /* View Modal Header - Blue */
+    #view-visitor-modal .modal-content > div:first-child,
+    #view-parcel-modal .modal-content > div:first-child,
+    #view-grievance-modal .modal-content > div:first-child {
+      background: linear-gradient(135deg, #1e40af 0%, #3730a3 100%);
+      border-bottom: none;
+      padding: 1.5rem;
+    }
+
+    #view-visitor-modal h3,
+    #view-parcel-modal h3,
+    #view-grievance-modal h3 {
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    #view-visitor-modal .text-2xl,
+    #view-parcel-modal .text-2xl,
+    #view-grievance-modal .text-2xl {
+      color: #ffffff !important;
+    }
+
+    #view-visitor-modal .text-2xl:hover,
+    #view-parcel-modal .text-2xl:hover,
+    #view-grievance-modal .text-2xl:hover {
+      background: rgba(255, 255, 255, 0.2) !important;
+      color: #ffffff !important;
+    }
+
+    /* View Modal Table Styles */
+    #view-visitor-modal table,
+    #view-parcel-modal table,
+    #view-grievance-modal table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0;
+    }
+
+    #view-visitor-modal td,
+    #view-parcel-modal td,
+    #view-grievance-modal td {
+      border: 1px solid #dee2e6;
+      padding: 12px 16px;
+      vertical-align: top;
+    }
+
+    #view-visitor-modal td:first-child,
+    #view-parcel-modal td:first-child,
+    #view-grievance-modal td:first-child {
+      background-color: #f8f9fa;
+      font-weight: 600;
+      color: #495057;
+      width: 35%;
+    }
+
+    #view-visitor-modal td:last-child,
+    #view-parcel-modal td:last-child,
+    #view-grievance-modal td:last-child {
+      background-color: #ffffff;
+      color: #6c757d;
+    }
+
+    /* Delete Modal Styles */
+    #delete-confirm-modal .modal-content {
+      max-width: 450px;
+    }
+
+    #delete-confirm-modal .modal-content > div:first-child {
+      background: #1e3a8a;
+      border-bottom: none;
+      padding: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #delete-confirm-modal h3 {
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    #delete-confirm-modal .close-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: background 0.3s;
+    }
+
+    #delete-confirm-modal .close-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    #delete-confirm-modal .modal-body {
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    #delete-confirm-modal .fa-exclamation-triangle {
+      color: #ffc107;
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    #delete-confirm-modal h4 {
+      color: #2c3e50;
+      font-size: 1.1rem;
+      margin: 0 0 0.5rem 0;
+    }
+
+    #delete-confirm-modal .delete-message {
+      color: #6c757d;
+      margin-bottom: 1.5rem;
+    }
+
+    #delete-confirm-modal #delete-item-name {
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      border-radius: 4px;
+      padding: 12px;
+      color: #856404;
+      font-size: 1rem;
+      margin: 1rem 0;
+      text-align: center;
+    }
+
+    #delete-confirm-modal .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      background: #f8f9fa;
+      border-top: 1px solid #dee2e6;
+    }
+
+    #delete-confirm-modal .cancel-btn {
+      background: #6c757d;
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 4px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    #delete-confirm-modal .cancel-btn:hover {
+      background: #545b62;
+    }
+
+    #delete-confirm-modal .confirm-delete-btn {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 4px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    #delete-confirm-modal .confirm-delete-btn:hover {
+      background: #c82333;
+    }
+
+    /* Modal backdrop */
+    .fixed.inset-0 {
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(2px);
+    }
+
+    /* Modal animation */
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9) translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-content {
+      animation: modalSlideIn 0.3s ease-out;
+    }
+
+    /* Status badges in view modal */
+    .bg-green-100 { background-color: #d4edda !important; }
+    .text-green-800 { color: #155724 !important; }
+    .bg-red-100 { background-color: #f8d7da !important; }
+    .text-red-800 { color: #721c24 !important; }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+      .modal-content {
+        margin: 20px;
+        width: calc(100% - 40px);
+      }
+      
+      #view-visitor-modal table,
+      #view-parcel-modal table,
+      #view-grievance-modal table {
+        font-size: 14px;
+      }
+      
+      #view-visitor-modal td,
+      #view-parcel-modal td,
+      #view-grievance-modal td {
+        padding: 8px 12px;
+      }
+    }
+    
+    /* ================== NAVBAR STYLES ================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: white;
+    }
+    
+    @media (max-width: 767px) {
+      .navbar-left,
+      .navbar-right {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      
+      .search-box {
+        order: 3;
+        width: 100%;
+      }
+      
+      .search-box input {
+        width: 100%;
+      }
+    }
+    
+    /* ================== STATUS BADGES ================== */
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      min-width: 80px;
+      line-height: 1.4;
+    }
+    
+    .status-delivered { background-color: #10B981; color: white; }
+    .status-transit { background-color: #F59E0B; color: white; }
+    .status-cancelled { background-color: #EF4444; color: white; }
+    .status-pending { background-color: #6B7280; color: white; }
+    .status-open { background-color: #3B82F6; color: white; }
+    .status-progress { background-color: #F59E0B; color: white; }
+    .status-resolved { background-color: #10B981; color: white; }
+    .status-closed { background-color: #6B7280; color: white; }
+    
+    /* ================== PROFILE DROPDOWN ================== */
+    .profile-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    
+    .dropdown-content {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 100%;
+      background-color: #f9f9f9;
+      min-width: 160px;
+      box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+      z-index: 1000;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    
+    .dropdown-content a {
+      color: black;
+      padding: 12px 16px;
+      text-decoration: none;
+      display: block;
+      text-align: left;
+    }
+    
+    .dropdown-content a:hover {
+      background-color: #f1f1f1;
+    }
+    
+    .show {
+      display: block;
+    }
+    
+    .logo {
+      display: block;
+      margin: 0 auto;
+      max-width: 150px;
+      height: auto;
+    }
+    
+    /* ================== ACTION BUTTONS CONTAINER ================== */
+    .action-buttons-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+    }
+    
+    .action-btn {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+    
+    .action-btn:hover {
+      transform: translateY(-2px);
+    }
+    
+    @media (max-width: 767px) {
+      .action-buttons {
+        justify-content: space-between;
+        width: 100%;
+      }
+    }
+    
+    /* ================== DARK MODE STYLES ================== */
+    body.dark {
+      background-color: #1e40af;
+      color: #f3f4f6;
+    }
+    
+    body.dark .login-container {
+      background-color: #374151;
+      color: #f3f4f6;
+    }
+    
+    body.dark .login-container label,
+    body.dark .login-container p {
+      color: #f3f4f6;
+    }
+    
+    body.dark .login-container input {
+      background-color: #4b5563;
+      color: #f3f4f6;
+      border-color: #6b7280;
+    }
+    
+    body.dark aside {
+      background-color: rgb(48, 72, 156) !important;
+    }
+    
+    body.dark .navbar {
+      background-color: #1f2937;
+      color: #f3f4f6;
+    }
+    
+    body.dark .bg-white {
+      background-color: #374151 !important;
+      color: #f3f4f6;
+    }
+    
+    body.dark .dashboard-card {
+      background-color: #4b5563;
+      color: #f3f4f6;
+    }
+    
+    body.dark .help-card {
+      background-color: #4b5563;
+      color: #f3f4f6;
+      border-color: #6b7280;
+    }
+    
+    body.dark .table-scroll {
+      background-color: #374151;
+      color: #f3f4f6;
+    }
+    
+    body.dark table {
+      border-color: #6b7280;
+    }
+    
+    body.dark th {
+      background-color: #1e40af !important;
+    }
+    
+    body.dark td {
+      border-color: #6b7280;
+    }
+    
+    body.dark input, 
+    body.dark select {
+      background-color: #4b5563;
+      color: #f3f4f6;
+      border-color: #6b7280;
+    }
+    
+    body.dark .dropdown-content {
+      background-color: #374151;
+      color: #f3f4f6;
+    }
+    
+    body.dark .dropdown-content a {
+      color: #f3f4f6;
+    }
+    
+    body.dark .dropdown-content a:hover {
+      background-color: #4b5563;
+    }
+    body.dark .sub-nav {
+      background-color: #374151 !important;
+      border-bottom-color: #4b5563 !important;
+    }
+    
+    body.dark .sub-nav .fw-bold {
+      color: #f9fafb !important;
+    }
+    
+    /* ================== SUB NAV STYLES ================== */
+    .sub-nav {
+      background-color: #f8f9fa !important;
+      border-bottom: 1px solid #dee2e6 !important;
+      padding: 0.75rem 1rem !important;
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+    }
+    
+    .sub-nav .fw-bold {
+      color: #1f2937 !important;
+      font-weight: 600 !important;
+      font-size: 1.125rem !important;
+    }
+    
+    /* ================== NOTIFICATION STYLES ================== */
+    #custom-notification {
+      animation: slideInRight 0.3s ease-out;
+    }
+
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    #custom-notification button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    
+    /* ================== VISITOR INFO MODAL STYLES ================== */
+    #visitor-info-modal .modal-content > div:first-child {
+      background: linear-gradient(135deg, #1e40af 0%, #3730a3 100%);
+      border-bottom: none;
+      padding: 1.5rem;
+    }
+
+    #visitor-info-modal h3 {
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    #visitor-info-modal table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0;
+    }
+
+    #visitor-info-modal td {
+      border: 1px solid #dee2e6;
+      padding: 12px 16px;
+      vertical-align: top;
+    }
+
+    #visitor-info-modal td:first-child {
+      background-color: #f8f9fa;
+      font-weight: 600;
+      color: #495057;
+      width: 35%;
+    }
+
+    #visitor-info-modal td:last-child {
+      background-color: #ffffff;
+      color: #6c757d;
+    }
+
+    #visitor-info-modal tr:last-child td {
+      border-bottom: 1px solid #dee2e6;
+    }
+
+    /* ================== LOGIN VALIDATION STYLES ================== */
+    .input-error {
+      border-color: #dc3545 !important;
+      background-color: #f8d7da !important;
+    }
+
+    .input-success {
+      border-color: #28a745 !important;
+      background-color: #d4edda !important;
+    }
+
+    .validation-message {
+      font-size: 12px;
+      margin-top: -10px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .validation-message.error {
+      color: #dc3545;
+    }
+
+    .validation-message.success {
+      color: #28a745;
+    }
+
+    .password-requirements {
+      font-size: 12px;
+      margin-top: -10px;
+      margin-bottom: 10px;
+      text-align: left;
+      color: #6c757d;
+    }
+
+    .password-requirements ul {
+      margin: 5px 0;
+      padding-left: 20px;
+    }
+
+    .password-requirements li.valid {
+      color: #28a745;
+    }
+
+    .password-requirements li.invalid {
+      color: #dc3545;
+    }
+
+    /* ================== VISITOR INFO POPUP STYLES ================== */
+    .visitor-info-popup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .visitor-info-content {
+      background: white;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      animation: modalSlideIn 0.3s ease-out;
+    }
+
+    .visitor-info-header {
+      background: linear-gradient(135deg, #1e40af 0%, #3730a3 100%);
+      color: white;
+      padding: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .visitor-info-header h3 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .visitor-info-close {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: background 0.3s;
+    }
+
+    .visitor-info-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .visitor-info-body {
+      padding: 1.5rem;
+    }
+
+    .visitor-info-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .visitor-info-table tr {
+      border-bottom: 1px solid #dee2e6;
+    }
+
+    .visitor-info-table td {
+      padding: 12px 16px;
+      vertical-align: top;
+    }
+
+    .visitor-info-table td:first-child {
+      background-color: #f8f9fa;
+      font-weight: 600;
+      color: #495057;
+      width: 35%;
+    }
+
+    .visitor-info-table td:last-child {
+      background-color: #ffffff;
+      color: #6c757d;
+    }
+
+    .visitor-info-footer {
+      padding: 1rem 1.5rem;
+      background: #f8f9fa;
+      border-top: 1px solid #dee2e6;
+      display: flex;
+      justify-content: flex-end;
+      border-radius: 0 0 8px 8px;
+    }
+
+    .visitor-info-footer button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 4px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .visitor-info-footer button:hover {
+      background: #0056b3;
+    }
+
+    @media (max-width: 768px) {
+      .visitor-info-content {
+        width: 95%;
+        margin: 20px;
+      }
+      
+      .visitor-info-table {
+        font-size: 14px;
+      }
+      
+      .visitor-info-table td {
+        padding: 8px 12px;
+      }
+    }
+
+/* ================== UPDATED TAB STYLES - FIXED FOR MOBILE ================== */
+.tab-container {
+  display: flex;
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 6px;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e2e8f0;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tab-btn {
+  flex: 1;
+  min-width: 0; /* Important for text truncation */
+  padding: 12px 8px;
+  font-size: 14px;
+  font-weight: 500;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab-btn:hover:not(.active) {
+  background: rgba(99, 102, 241, 0.08);
+  color: #4f46e5;
+}
+
+.tab-btn.active {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+
+.tab-btn.active::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  bottom: -1px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  z-index: -1;
+  opacity: 0.8;
+}
+
+.tab-btn i {
+  font-size: 14px;
+  flex-shrink: 0; /* Prevent icons from shrinking */
+}
+
+/* Mobile responsive tabs - IMPROVED */
+@media (max-width: 768px) {
+  .tab-container {
+    flex-direction: row;
+    padding: 4px;
+    gap: 4px;
+  }
+  
+  .tab-btn {
+    padding: 10px 6px;
+    font-size: 12px;
+    min-height: 44px; /* Better touch targets */
+    flex: 1 1 calc(33.333% - 8px); /* Force equal width with gap consideration */
+  }
+  
+  .tab-btn i {
+    font-size: 12px;
+    margin-right: 2px;
+  }
+}
+
+/* Extra small screens */
+@media (max-width: 480px) {
+  .tab-btn {
+    font-size: 11px;
+    padding: 8px 4px;
+    gap: 4px;
+  }
+  
+  .tab-btn i {
+    font-size: 11px;
+  }
+  
+  /* Optionally hide text on very small screens and show only icons */
+  .tab-btn span {
+    display: none;
+  }
+  
+  .tab-btn i {
+    margin-right: 0;
+    font-size: 14px; /* Larger icons when text is hidden */
+  }
+}
+
+/* Alternative: Stack tabs vertically on very small screens */
+@media (max-width: 360px) {
+  .tab-container {
+    flex-direction: column;
+  }
+  
+  .tab-btn {
+    flex: none;
+    min-height: 40px;
+    justify-content: flex-start;
+    padding: 10px 12px;
+  }
+  
+  .tab-btn span {
+    display: inline; /* Show text again in vertical layout */
+  }
+}
+
+    .no-records {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem;
+      color: #6b7280;
+      text-align: center;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 1rem;
+      gap: 0.5rem;
+    }
+
+    .prev-btn, .next-btn {
+      padding: 0.5rem 1rem;
+      background-color: #e5e7eb;
+      border: none;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .prev-btn:hover, .next-btn:hover {
+      background-color: #d1d5db;
+    }
+
+    .page-numbers {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .page-numbers button {
+      padding: 0.5rem 0.75rem;
+      background-color: #e5e7eb;
+      border: none;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .page-numbers button.active {
+      background-color: #3b82f6;
+      color: white;
+    }
+
+    .page-numbers button:hover {
+      background-color: #d1d5db;
+    }
+
+    body 
+    {
+        font-family: 'Inter', sans-serif;
+        background-image: url(background1.jpg);
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-position: center calc(0% - 30px);
+    }
+
+    fieldset
+    {
+        background-color: white;
+        height: 500px;
+        width: 26%;
+        border-radius: 20px;
+    }
+
+    .background-wrapper {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: #f9f9f9;
+    }
+         
+    .sign-in-button 
+    {
+        background-color: #24b48b;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        transition: background-color 0.2s ease-in-out;
+    }
+
+    .sign-in-button:hover 
+    {
+        background-color: #1e9a78;
+    }
+    
+    @media (max-width: 768px) {
+      .login-card {
+        width: 90% !important;
+        padding: 20px;
+      }
+      .sign-in-button {
+        font-size: 14px;
+        padding: 8px;
+      }
+    }
+
+    /* ================== EXPORT ICON FIX ================== */
+    .export-icon-fix {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* ================== MODAL SCROLLBAR STYLES ================== */
+.modal-scrollable {
+  max-height: 70vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.modal-scrollable::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-scrollable::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.modal-scrollable::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.modal-scrollable::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Specific styles for grievance modal */
+#new-grievance-modal .modal-content,
+#edit-grievance-modal .modal-content {
+  max-height: 90vh;
+}
+
+#grievanceForm,
+#editGrievanceForm {
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+/* ================== QUICK FIX ================== */
+.navbar {
+  z-index: 100 !important;
+  position: relative;
+}
+
+aside {
+  z-index: 50 !important;
+  margin-top: 60px;
+  height: calc(100vh - 60px);
+}
+
+.overlay {
+  top: 60px;
+  height: calc(100% - 60px);
+}
+
+@media (min-width: 1024px) {
+  aside {
+    margin-top: 0;
+    height: 100vh;
+  }
+  
+  .overlay {
+    top: 0;
+    height: 100%;
+  }
+}
+  </style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="login-page" class="flex flex-col items-center justify-center h-screen w-full relative">
+  <div class="login-container">
+    <div style="text-align: center;">
+      <img src="RVM.png" alt="RVM Logo" class="logo">
+    </div>
+    <h2>Welcome To RVM Master Panel!</h2>
+    <p>Sign in to continue to RVM ERP.</p>
+    <form id="loginForm">
+      <label for="email">Email/CRN <span style="color:red">*</span></label>
+      <input type="text" id="email" placeholder="Enter Email/CRN" required>
+      <div id="emailValidation" class="validation-message"></div>
+      
+      <label for="password">Password <span style="color:red">*</span></label>
+      <input type="password" id="password" placeholder="Enter password" required>
+      <div id="passwordValidation" class="validation-message"></div>
+      <div id="passwordRequirements" class="password-requirements hidden">
+        <p>Password must contain:</p>
+        <ul>
+          <li id="reqLength" class="invalid">At least 8 characters</li>
+          <li id="reqUppercase" class="invalid">One uppercase letter</li>
+          <li id="reqLowercase" class="invalid">One lowercase letter</li>
+          <li id="reqNumber" class="invalid">One number</li>
+          <li id="reqSpecial" class="invalid">One special character</li>
+        </ul>
+      </div>
+      
+      <div class="remember-me">
+        <input type="checkbox" id="remember">
+        <label for="remember">Remember me</label>
+      </div>
+      <button type="submit">Sign In</button>
+    </form>
+  </div>
+  <footer>© 2025 RVM HSM Design & Developed By Peramsons Software</footer>
+</div>
+
+<!-- OVERLAY FOR MOBILE SIDEBAR -->
+<div class="overlay" id="sidebarOverlay"></div>
+
+<!-- MAIN WRAPPER (SIDEBAR + CONTENT) -->
+<div id="main-wrapper" class="hidden flex h-screen">
+  <!-- SIDEBAR -->
+  <aside class="w-70 text-white flex flex-col" id="sidebar">
+    <div class="p-4 top-0 bg-blue-800 z-10">
+      <h1 class="text-xl font-bold text-center">RVM</h1>
+      <button class="lg:hidden absolute right-4 top-4 text-white text-xl" id="closeSidebar">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="flex-1 overflow-y-auto">
+      <nav class="mt-6 space-y-6 p-4">
+        <!-- HUMAN RESOURCE MANAGEMENT -->
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-300 mb-2">Human Resource Management</h2>
+          <ul class="space-y-2">
+            <li class="flex items-center p-2 rounded-lg hover:bg-blue-700 cursor-pointer">
+              <i class="fas fa-user mr-3 w-4"></i> Employees
+            </li>
+            <li class="flex items-center p-2 rounded-lg hover:bg-blue-700 cursor-pointer">
+              <i class="fa-solid fa-users-gear"></i> Unit Management
+            </li>
+            <li class="flex items-center p-2 rounded-lg hover:bg-blue-700 cursor-pointer">
+              <i class="fa-solid fa-book-open"></i> Trainings
+            </li>
+            <li id="healthReportsBtn" class="flex items-center p-2 rounded-lg hover:bg-blue-700 cursor-pointer">
+              <i class="fa-solid fa-file-medical"></i> Health Reports
+            </li>
+            <li id="vaccinationReportsBtn" class="flex items-center p-2 rounded-lg hover:bg-blue-700 cursor-pointer">
+              <i class="fa-solid fa-syringe"></i> Vaccination Reports
+            </li>
+          </ul>
+        </div>
+        
+        <!-- PLACEMENTS -->
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-300 mb-2">Placements</h2>
+          <ul class="space-y-2">
+            <li class="flex items-center p-2 rounded-lg hover:bg-blue-700 cursor-pointer">
+              <i class="fa-solid fa-briefcase"></i> Placements Cell Interviews
+            </li>
+            <li class="flex items-center p-2 rounded-lg hover:bg-blue-700 cursor-pointer">
+              <i class="fas fa-user mr-3 w-4"></i> Interviews
+            </li>
+          </ul>
+        </div>
+
+        <!-- REFERRAL AGENTS -->
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-300 mb-2">Referral Agents</h2>
+          <ul class="space-y-2">
+            <li class="flex items-center p-2 rounded-lg hover:bg-blue-700 cursor-pointer">
+              <i class="fa-solid fa-id-card"></i> Referral Membership
+            </li>
+          </ul>
+        </div>
+
+        <!-- PATIENTS MANAGEMENT -->
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-300 mb-2">Patients Management</h2>
+          <ul class="space-y-2">
+            <li class="flex items-center p-2 rounded-lg hover:bg-blue-700 cursor-pointer">
+              <i class="fa-solid fa-hospital-user"></i> Patient Records
+            </li>
+          </ul>
+        </div>
+
+        <!-- MARKETING & CAMPAIGN -->
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-300 mb-2">Marketing & Campaign</h2>
+          <ul class="space-y-2">
+            <li class="flex items-center p-2 rounded-lg hover:bg-blue-700 cursor-pointer">
+              <i class="fa-solid fa-bullhorn"></i> Campaigns
+            </li>
+          </ul>
+        </div>
+        
+        <!-- SETTINGS -->
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-gray-300 mb-2">Settings</h2>
+          <ul class="space-y-2">
+            <li id="settingsBtn" class="flex items-center p-2 rounded-lg hover:bg-blue-700 cursor-pointer">
+              <i class="fas fa-cog mr-3 w-4"></i> General Settings
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    
+    <!-- FOOTER -->
+    <div class="p-4 text-sm border-t border-gray-700 sticky bottom-0 bg-blue-800">
+      <p>V.1.10-PULSE</p>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content flex-1 flex flex-col w-full lg:ml-0">
+    <!-- Header -->
+    <header class="navbar flex items-center justify-between p-3 bg-white shadow-sm sticky top-0 z-50">
+      <!-- Left side -->
+      <div class="navbar-left flex items-center space-x-3 flex-wrap">
+        <i class="fas fa-bars cursor-pointer text-gray-600 text-xl" id="sidebarToggle"></i>
+        <div class="search-box relative">
+          <input id="globalSearch" type="text" placeholder="Search..." class="pl-8 pr-3 py-1 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 w-full lg:w-64"/>
+          <i class="fas fa-search absolute left-2 top-1/2 -translate-y-1/2 text-gray-400"></i>
+        </div>
+      </div>
+
+      <!-- Right side -->
+      <div class="navbar-right flex items-center space-x-4 flex-wrap">
+        <!-- Bed Count -->
+        <div class="relative">
+          <i class="fas fa-bed text-gray-500 text-lg"></i>
+          <span class="absolute -top-2 -right-3 bg-blue-500 text-white text-xs px-2 py-0.5 rounded-full">5655</span>
+        </div>
+        <div class="icon-btn cursor-pointer p-2 rounded hover:bg-gray-100" onclick="toggleFullscreen()">
+          <i class="fas fa-expand text-gray-600"></i>
+        </div>
+        <div class="icon-btn cursor-pointer p-2 rounded hover:bg-gray-100" onclick="toggleDarkMode()">
+          <i class="fas fa-moon text-gray-600"></i>
+        </div>
+        <div class="icon-btn relative cursor-pointer p-2 rounded hover:bg-gray-100" onclick="alert('You have 3 notifications!')">
+          <i class="fas fa-bell text-gray-600"></i>
+          <span class="badge absolute top-0 right-0 inline-block w-2 h-2 bg-red-500 rounded-full"></span>
+        </div>
+        <div class="profile-dropdown">
+          <div class="profile flex items-center space-x-2 cursor-pointer" onclick="toggleProfileDropdown()">
+            <img src="RVM.png" alt="RVM Logo" class="rounded-full w-8 h-8 lg:w-10 lg:h-10"/>
+            <div class="profile-text text-sm  lg:block">
+              <strong>R.V.M Hospitals</strong>
+              <span class="block text-gray-500 text-xs">Master Panel</span>
+            </div>
+            <i class="fas fa-chevron-down text-xs ml-1  lg:block"></i>
+          </div>
+          <div id="profileDropdown" class="dropdown-content">
+            <a href="#" onclick="alert('Profile settings clicked!')"><i class="fas fa-user-cog mr-2"></i> Profile Settings</a>
+            <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt mr-2"></i> Logout</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Header -->
+    <header class="bg-white shadow-sm">
+      <div class="p-3">
+        <div class="flex justify-between items-center flex-col lg:flex-row gap-4">
+          <h2 class="font-bold text-gray-800 text-lg lg:text-xl">SERVICE DESK</h2>
+          <div class="text-sm text-black">
+            <span id="breadcrumbDashboard" class="cursor-pointer text-blue-600 hover:underline">Dashboard</span> >
+            <span id="breadcrumbSettings" class="cursor-pointer text-blue-600 hover:underline">Settings</span> >
+            <span class="font-semibold text-gray-600">Service Desk</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- DASHBOARD PAGE -->
+    <div id="dashboard-page" class="hidden p-4 lg:p-6">
+      <h2 class="text-xl lg:text-2xl font-bold mb-6">Dashboard Overview</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 mb-8">
+        <div class="dashboard-card">
+          <i class="fas fa-users text-blue-500"></i>
+          <h3 class="text-lg font-semibold">Total Users</h3>
+          <p class="text-3xl font-bold">245</p>
+        </div>
+        <div class="dashboard-card">
+          <i class="fas fa-box text-green-500"></i>
+          <h3 class="text-lg font-semibold">Parcels Today</h3>
+          <p class="text-3xl font-bold">42</p>
+        </div>
+        <div class="dashboard-card">
+          <i class="fas fa-check-circle text-yellow-500"></i>
+          <h3 class="text-lg font-semibold">Completed</h3>
+          <p class="text-3xl font-bold">38</p>
+        </div>
+        <div class="dashboard-card">
+          <i class="fas fa-clock text-red-500"></i>
+          <h3 class="text-lg font-semibold">Pending</h3>
+          <p class="text-3xl font-bold">4</p>
+        </div>
+      </div>
+      
+      <div class="bg-white p-6 rounded-lg shadow mb-6">
+        <h3 class="text-xl font-semibold mb-4">Recent Activity</h3>
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b pb-3">
+            <div class="flex items-center">
+              <div class="bg-blue-100 p-2 rounded-full mr-3">
+                <i class="fas fa-box text-blue-500"></i>
+              </div>
+              <div>
+                <p class="font-medium">New parcel received</p>
+                <p class="text-sm text-gray-500">Medical Supplies from Raja Shaker</p>
+              </div>
+            </div>
+            <span class="text-sm text-gray-500">2 hours ago</span>
+          </div>
+          <div class="flex items-center justify-between border-b pb-3">
+            <div class="flex items-center">
+              <div class="bg-green-100 p-2 rounded-full mr-3">
+                <i class="fas fa-check-circle text-green-500"></i>
+              </div>
+              <div>
+                <p class="font-medium">Parcel delivered</p>
+                <p class="text-sm text-gray-500">Patient Documents to John Smith</p>
+              </div>
+            </div>
+            <span class="text-sm text-gray-500">5 hours ago</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center">
+              <div class="bg-yellow-100 p-2 rounded-full mr-3">
+                <i class="fas fa-exclamation-circle text-yellow-500"></i>
+              </div>
+              <div>
+                <p class="font-medium">Parcel delayed</p>
+                <p class="text-sm text-gray-500">Lab Equipment from Sarah Johnson</p>
+              </div>
+            </div>
+            <span class="text-sm text-gray-500">Yesterday</span>
+          </div>
+        </div>
+      </div>
+      <footer class="bg-white p-4 text-xs text-gray-500 text-center">
+        © 2025 R.V.M Hospitals | Developed by Peramsons Software
+      </footer>
+    </div>
+    
+    <!-- SETTINGS PAGE -->
+    <div id="settings-page" class="hidden p-6">
+      <h3 class="text-xl font-semibold mb-6">Help Desk Dashboard</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div id="purposeVisitBtn" class="help-card">
+          <i class="fas fa-truck"></i>
+          <p>Purpose Of Visit</p>
+        </div>
+        <div id="parcelTypeBtn" class="help-card">
+          <i class="fas fa-box"></i>
+          <p>Parcel Type</p>
+        </div>
+        <div id="grievanceBtn" class="help-card">
+          <i class="fas fa-user-md"></i>
+          <p>Grievance</p>
+        </div>
+      
+      </div>
+
+      <footer class="mt-8 text-center text-gray-500 text-sm border-t pt-4">
+        © 2025 R.V.M Hospitals | Developed by Peramsons Software
+      </footer>
+    </div>
+
+     <!-- VISITOR MODULE PAGE -->
+    <div id="visitor-page" class="hidden flex flex-col flex-1 overflow-y: auto;">
+      <!-- Actions -->
+      <div class="p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="flex gap-2 flex-wrap">
+          <button id="createVisitorBtn" class="btn btn-primary text-white px-3 py-2 rounded btn-with-icon">
+            <i class="fas fa-user-plus"></i> Create Visitor
+          </button>
+          <button id="importVisitorBtn" class="bg-green-600 text-white px-3 py-2 rounded btn-with-icon">
+            <i class="fas fa-file-arrow-up"></i> Import
+          </button>
+          <button id="exportVisitorBtn" class="bg-blue-600 text-white px-3 py-2 rounded btn-with-icon export-icon-fix">
+            <i class="fas fa-file-export"></i> Export
+          </button>
+          <button id="visitorInfoBtn" class="bg-purple-600 text-white px-3 py-2 rounded btn-with-icon">
+            <i class="fas fa-info-circle"></i> Visitor Information
+          </button>
+        </div>
+        <input type="text" id="searchVisitorInput" placeholder="Search..." class="border p-2 rounded w-full md:w-64 mt-2 md:mt-0"/>
+        <input type="file" id="importVisitorFile" class="hidden"/>
+      </div>
+
+      <!-- Table -->
+      <div class="table-scroll bg-white p-4 rounded shadow m-4 flex-1">
+        <table id="visitorTable" class="min-w-full border border-gray-200 rounded">
+          <thead>
+            <tr class="bg-blue-900 text-white">
+              <th class="py-2 px-3">S.No</th>
+              <th class="py-2 px-3">Purpose</th>
+              <th class="py-2 px-3">Name</th>
+              <th class="py-2 px-3">Phone</th>
+              <th class="py-2 px-3">Date</th>
+              <th class="py-2 px-3">Status</th>
+              <th class="py-2 px-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="visitorBody">
+            <!-- Table rows will be populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- Pagination -->
+      <div class="flex justify-center mt-4 space-x-2" id="visitorPaginationContainer">
+        <button id="prevVisitorPage" class="bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">Previous</button>
+        <span id="visitorPageNumbers" class="flex space-x-1"></span>
+        <button id="nextVisitorPage" class="bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">Next</button>
+      </div>
+
+      <footer class="bg-white p-4 text-xs text-gray-500 text-center">
+        © 2025 R.V.M Hospitals | Developed by Peramsons Software
+      </footer>
+    </div>
+<!-- PARCEL MODULE PAGE -->
+    <div id="parcel-page" class="hidden flex flex-col flex-1">
+      <!-- Actions -->
+      <div class="p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="flex gap-2 flex-wrap">
+          <button id="createParcelBtn" class="btn btn-primary text-white px-3 py-2 rounded btn-with-icon">
+            <i class="fas fa-plus-circle"></i> Create Parcel
+          </button>
+          <button id="importParcelBtn" class="bg-green-600 text-white px-3 py-2 rounded btn-with-icon">
+            <i class="fas fa-file-arrow-up"></i> Import
+          </button>
+          <button id="exportParcelBtn" class="bg-blue-600 text-white px-3 py-2 rounded btn-with-icon export-icon-fix">
+            <i class="fas fa-file-export"></i> Export
+          </button>
+        </div>
+        <input type="text" id="searchParcelInput" placeholder="Search..." class="border p-2 rounded w-full md:w-64 mt-2 md:mt-0"/>
+        <input type="file" id="importParcelFile" class="hidden"/>
+      </div>
+
+      <!-- Table -->
+      <div class="table-scroll bg-white p-4 rounded shadow m-4 flex-1">
+        <table id="parcelTable" class="min-w-full border border-gray-200 rounded">
+          <thead>
+            <tr class="bg-blue-900 text-white">
+              <th class="py-2 px-3">S.No</th>
+              <th class="py-2 px-3">Parcel Title</th>
+              <th class="py-2 px-3">Category</th>
+              <th class="py-2 px-3">Type</th>
+              <th class="py-2 px-3">Sender/Receiver</th>
+              <th class="py-2 px-3">Contact</th>
+              <th class="py-2 px-3">Date</th>
+              <th class="py-2 px-3">Status</th>
+              <th class="py-2 px-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="parcelBody">
+            <!-- Table rows will be populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- Pagination -->
+      <div class="flex justify-center mt-4 space-x-2" id="parcelPaginationContainer">
+        <button id="prevParcelPage" class="bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">Previous</button>
+        <span id="parcelPageNumbers" class="flex space-x-1"></span>
+        <button id="nextParcelPage" class="bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">Next</button>
+      </div>
+
+      <!-- Footer -->
+      <footer class="bg-white p-4 text-xs text-gray-500 text-center">
+        © 2025 R.V.M Hospitals | Developed by Peramsons Software
+      </footer>
+    </div>
+
+    <!-- GRIEVANCE MODULE PAGE -->
+    <div id="grievance-page" class="hidden flex flex-col flex-1">
+      <!-- Actions -->
+      <div class="p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div class="flex gap-2 flex-wrap">
+          <button id="createGrievanceBtn" class="btn btn-primary text-white px-3 py-2 rounded btn-with-icon">
+            <i class="fas fa-flag"></i> Create Grievance
+          </button>
+          <button id="importGrievanceBtn" class="bg-green-600 text-white px-3 py-2 rounded btn-with-icon">
+            <i class="fas fa-file-arrow-up"></i> Import
+          </button>
+          <button id="exportGrievanceBtn" class="bg-blue-600 text-white px-3 py-2 rounded btn-with-icon export-icon-fix">
+            <i class="fas fa-file-export"></i> Export
+          </button>
+        </div>
+        <input type="text" id="searchGrievanceInput" placeholder="Search..." class="border p-2 rounded w-full md:w-64 mt-2 md:mt-0"/>
+        <input type="file" id="importGrievanceFile" class="hidden"/>
+      </div>
+
+      <!-- Table -->
+      <div class="table-scroll bg-white p-4 rounded shadow m-4 flex-1 overflow-y: auto;">
+        <table id="grievanceTable" class="min-w-full border border-gray-200 rounded">
+          <thead>
+            <tr class="bg-blue-900 text-white">
+              <th class="py-2 px-3">S.No</th>
+              <th class="py-2 px-3">Grievance Title</th>
+              <th class="py-2 px-3">Category</th>
+              <th class="py-2 px-3">Type</th>
+              <th class="py-2 px-3">Raised By</th>
+              <th class="py-2 px-3">Date</th>
+              <th class="py-2 px-3">Status</th>
+              <th class="py-2 px-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="grievanceBody">
+            <!-- Table rows will be populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- Pagination -->
+      <div class="flex justify-center mt-4 space-x-2" id="grievancePaginationContainer">
+        <button id="prevGrievancePage" class="bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">Previous</button>
+        <span id="grievancePageNumbers" class="flex space-x-1"></span>
+        <button id="nextGrievancePage" class="bg-gray-300 px-3 py-1 rounded hover:bg-gray-400">Next</button>
+      </div>
+
+      <!-- Footer -->
+      <footer class="bg-white p-4 text-xs text-gray-500 text-center">
+        © 2025 R.V.M Hospitals | Developed by Peramsons Software
+      </footer>
+    </div>
+
+<!-- HEALTH REPORTS PAGE - STATUS COLUMN REMOVED -->
+<div id="health-reports-page" class="hidden flex flex-col flex-1">
+  <!-- Page Header -->
+  <div class="sub-nav bg-gray-50 border-b border-gray-200 px-4 py-3 flex justify-between items-center">
+    <div><span class="font-bold text-gray-800 text-lg">LIST OF EMPLOYEES</span></div>
+  </div>
+  
+  <!-- Status Tabs -->
+  <div class="px-4 pt-4">
+    <div class="tab-container">
+      <!-- Update your tab buttons like this -->
+<button class="tab-btn status-tab active" data-status="appointment">
+  <i class="fas fa-calendar-check"></i> 
+  <span>Appointment</span>
+</button>
+<button class="tab-btn status-tab" data-status="scheduled">
+  <i class="fas fa-clock"></i> 
+  <span>Scheduled</span>
+</button>
+<button class="tab-btn status-tab" data-status="completed">
+  <i class="fas fa-check-circle"></i> 
+  <span>Completed</span>
+</button>
+    </div>
+  </div>
+
+  <!-- Content for Appointment Tab (default) -->
+  <div id="appointment-tab-content" class="tab-content">
+    <!-- Actions -->
+    <div class="p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex gap-2 flex-wrap">
+      </div>
+      <input type="text" id="searchHealthReportInput" placeholder="Search..." class="border border-gray-300 p-2 rounded w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+    </div>
+
+    <!-- Table - NO STATUS COLUMN -->
+    <div class="table-scroll bg-white p-4 rounded-lg shadow m-4 flex-1">
+      <table id="healthReportTable" class="min-w-full border border-gray-200 rounded-lg">
+        <thead>
+          <tr class="bg-blue-900 text-white">
+            <th class="py-3 px-4 text-center">S.No</th>
+            <th class="py-3 px-4 text-center">Name</th>
+            <th class="py-3 px-4 text-center">Employee ID</th>
+            <th class="py-3 px-4 text-center">Department / Designation</th>
+            <th class="py-3 px-4 text-center">Last Checkup Date</th>
+            <th class="py-3 px-4 text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="healthReportBody">
+          <!-- Table rows will be populated by JavaScript -->
+        </tbody>
+      </table>
+      <div id="healthReportNoRecords" class="no-records hidden">
+        <i class="fas fa-exclamation-circle text-3xl mb-2 text-gray-400"></i>
+        <p class="text-gray-500">Sorry! No Record Found</p>
+      </div>
+    </div>
+    
+    <!-- Pagination -->
+    <div class="pagination px-4 pb-4" id="healthReportPaginationContainer">
+      <button id="prevHealthReportPage" class="prev-btn">Previous</button>
+      <div class="page-numbers" id="healthReportPageNumbers"></div>
+      <button id="nextHealthReportPage" class="next-btn">Next</button>
+    </div>
+  </div>
+
+  <!-- Content for Scheduled Tab -->
+  <div id="scheduled-tab-content" class="tab-content hidden">
+    <div class="p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex gap-2 flex-wrap">
+      </div>
+      <input type="text" id="searchHealthScheduledInput" placeholder="Search..." class="border border-gray-300 p-2 rounded w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+    </div>
+
+    <div class="table-scroll bg-white p-4 rounded-lg shadow m-4 flex-1">
+      <table id="healthScheduledTable" class="min-w-full border border-gray-200 rounded-lg">
+        <thead>
+          <tr class="bg-blue-900 text-white">
+            <th class="py-3 px-4 text-center">S.No</th>
+            <th class="py-3 px-4 text-center">Name</th>
+            <th class="py-3 px-4 text-center">Employee ID</th>
+            <th class="py-3 px-4 text-center">Department / Designation</th>
+            <th class="py-3 px-4 text-center">Appointment Date</th>
+            <th class="py-3 px-4 text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="healthScheduledBody">
+          <!-- Table rows will be populated by JavaScript -->
+        </tbody>
+      </table>
+      <div id="healthScheduledNoRecords" class="no-records hidden">
+        <i class="fas fa-exclamation-circle text-3xl mb-2 text-gray-400"></i>
+        <p class="text-gray-500">Sorry! No Record Found</p>
+      </div>
+    </div>
+    
+    <div class="pagination px-4 pb-4" id="healthScheduledPaginationContainer">
+      <button id="prevHealthScheduledPage" class="prev-btn">Previous</button>
+      <div class="page-numbers" id="healthScheduledPageNumbers"></div>
+      <button id="nextHealthScheduledPage" class="next-btn">Next</button>
+    </div>
+  </div>
+
+  <!-- Content for Completed Tab -->
+  <div id="completed-tab-content" class="tab-content hidden">
+    <div class="p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex gap-2 flex-wrap">
+      </div>
+      <input type="text" id="searchHealthCompletedInput" placeholder="Search..." class="border border-gray-300 p-2 rounded w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+    </div>
+
+    <div class="table-scroll bg-white p-4 rounded-lg shadow m-4 flex-1">
+      <table id="healthCompletedTable" class="min-w-full border border-gray-200 rounded-lg">
+        <thead>
+          <tr class="bg-blue-900 text-white">
+            <th class="py-3 px-4 text-center">S.No</th>
+            <th class="py-3 px-4 text-center">Name</th>
+            <th class="py-3 px-4 text-center">Employee ID</th>
+            <th class="py-3 px-4 text-center">Department / Designation</th>
+            <th class="py-3 px-4 text-center">Appointment Date</th>
+            <th class="py-3 px-4 text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="healthCompletedBody">
+          <!-- Table rows will be populated by JavaScript -->
+        </tbody>
+      </table>
+      <div id="healthCompletedNoRecords" class="no-records hidden">
+        <i class="fas fa-exclamation-circle text-3xl mb-2 text-gray-400"></i>
+        <p class="text-gray-500">Sorry! No Record Found</p>
+      </div>
+    </div>
+    
+    <div class="pagination px-4 pb-4" id="healthCompletedPaginationContainer">
+      <button id="prevHealthCompletedPage" class="prev-btn">Previous</button>
+      <div class="page-numbers" id="healthCompletedPageNumbers"></div>
+      <button id="nextHealthCompletedPage" class="next-btn">Next</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white p-4 text-xs text-gray-500 text-center border-t border-gray-200 mt-auto">
+    © 2025 R.V.M Hospitals | Developed by Peramsons Software
+  </footer>
+</div>
+
+<!-- VACCINATION REPORTS PAGE - STATUS COLUMN REMOVED -->
+<div id="vaccination-reports-page" class="hidden flex flex-col flex-1">
+  <!-- Status Tabs -->
+  <div class="sub-nav bg-light border-bottom px-3 py-2 d-flex justify-content-between align-items-center">
+    <div><span class="fw-bold text-dark">VACCINATION REPORTS</span></div>
+  </div>
+  <hr>
+  <div class="px-2 pt-2">
+    <div class="tab-container px-2 py-2">
+      <!-- CORRECTED TAB BUTTONS - Match the data structure -->
+      <button class="tab-btn status-tab active" data-status="vaccines-dept">
+        <i class="fas fa-syringe"></i> 
+        <span>Vaccines Dept.</span>
+      </button>
+      <button class="tab-btn status-tab" data-status="scheduled">
+        <i class="fas fa-calendar-alt"></i> 
+        <span>Scheduled</span>
+      </button>
+      <button class="tab-btn status-tab" data-status="completed">
+        <i class="fas fa-check-circle"></i> 
+        <span>Completed</span>
+      </button>
+    </div>
+  </div
+
+  <!-- Content for Vaccines Dept. Tab (default) -->
+  <div id="vaccines-dept-tab-content" class="tab-content">
+    <div class="p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex gap-2 flex-wrap">
+      </div>
+      <input type="text" id="searchVaccinationReportInput" placeholder="Search..." class="border p-2 rounded w-full md:w-64 mt-2 md:mt-0"/>
+    </div>
+
+    <!-- Table - NO STATUS COLUMN -->
+    <div class="table-scroll bg-white p-4 rounded shadow m-4 flex-1">
+      <table id="vaccinationReportTable" class="min-w-full border border-gray-200 rounded">
+        <thead>
+          <tr class="bg-blue-900 text-white">
+            <th class="py-2 px-3">S.No</th>
+            <th class="py-2 px-3">Name</th>
+            <th class="py-2 px-3">Employee ID</th>
+            <th class="py-2 px-3">Department / Designation</th>
+            <th class="py-2 px-3">Vaccine Name</th>
+            <th class="py-2 px-3">Dose</th>
+            <th class="py-2 px-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="vaccinationReportBody">
+          <!-- Table rows will be populated by JavaScript -->
+        </tbody>
+      </table>
+      <div id="vaccinationReportNoRecords" class="no-records hidden">
+        <i class="fas fa-exclamation-circle text-3xl mb-2"></i>
+        <p>Sorry! No Record Found</p>
+      </div>
+    </div>
+    
+    <!-- Pagination -->
+    <div class="pagination" id="vaccinationReportPaginationContainer">
+      <button id="prevVaccinationReportPage" class="prev-btn">Previous</button>
+      <div class="page-numbers" id="vaccinationReportPageNumbers"></div>
+      <button id="nextVaccinationReportPage" class="next-btn">Next</button>
+    </div>
+  </div>
+
+  <!-- Content for Scheduled Tab -->
+  <div id="scheduled-vaccination-tab-content" class="tab-content hidden">
+    <div class="p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex gap-2 flex-wrap">
+      </div>
+      <input type="text" id="searchVaccinationScheduledInput" placeholder="Search..." class="border p-2 rounded w-full md:w-64 mt-2 md:mt-0"/>
+    </div>
+
+    <!-- Table - NO STATUS COLUMN -->
+    <div class="table-scroll bg-white p-4 rounded shadow m-4 flex-1">
+      <table id="vaccinationScheduledTable" class="min-w-full border border-gray-200 rounded">
+        <thead>
+          <tr class="bg-blue-900 text-white">
+            <th class="py-2 px-3">S.No</th>
+            <th class="py-2 px-3">Name</th>
+            <th class="py-2 px-3">Employee ID</th>
+            <th class="py-2 px-3">Department / Designation</th>
+            <th class="py-2 px-3">Vaccine Name</th>
+            <th class="py-2 px-3">Dose</th>
+            <th class="py-2 px-3">Scheduled Date</th>
+            <th class="py-2 px-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="vaccinationScheduledBody">
+          <!-- Table rows will be populated by JavaScript -->
+        </tbody>
+      </table>
+      <div id="vaccinationScheduledNoRecords" class="no-records hidden">
+        <i class="fas fa-exclamation-circle text-3xl mb-2"></i>
+        <p>Sorry! No Record Found</p>
+      </div>
+    </div>
+    
+    <!-- Pagination -->
+    <div class="pagination" id="vaccinationScheduledPaginationContainer">
+      <button id="prevVaccinationScheduledPage" class="prev-btn">Previous</button>
+      <div class="page-numbers" id="vaccinationScheduledPageNumbers"></div>
+      <button id="nextVaccinationScheduledPage" class="next-btn">Next</button>
+    </div>
+  </div>
+
+<!-- Content for Completed Tab -->
+<div id="completed-vaccination-tab-content" class="tab-content hidden">
+  <div class="p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+    <div class="flex gap-2 flex-wrap">
+    </div>
+    <input type="text" id="searchVaccinationCompletedInput" placeholder="Search..." class="border p-2 rounded w-full md:w-64 mt-2 md:mt-0"/>
+  </div>
+
+  <!-- Table - NO STATUS COLUMN AND NO ACTION BUTTONS -->
+  <div class="table-scroll bg-white p-4 rounded shadow m-4 flex-1">
+    <table id="vaccinationCompletedTable" class="min-w-full border border-gray-200 rounded">
+      <thead>
+        <tr class="bg-blue-900 text-white">
+          <th class="py-2 px-3">S.No</th>
+          <th class="py-2 px-3">Name</th>
+          <th class="py-2 px-3">Employee ID</th>
+          <th class="py-2 px-3">Department / Designation</th>
+          <th class="py-2 px-3">Vaccine Name</th>
+          <th class="py-2 px-3">Dose</th>
+          <th class="py-2 px-3">Scheduled Date</th>
+          <th class="py-2 px-3">Vaccinated on</th>
+          <!-- REMOVED ACTIONS COLUMN -->
+        </tr>
+      </thead>
+      <tbody id="vaccinationCompletedBody">
+        <!-- Table rows will be populated by JavaScript -->
+      </tbody>
+    </table>
+    <div id="vaccinationCompletedNoRecords" class="no-records hidden">
+      <i class="fas fa-exclamation-circle text-3xl mb-2"></i>
+      <p>Sorry! No Record Found</p>
+    </div>
+  </div>
+  
+  <!-- Pagination -->
+  <div class="pagination" id="vaccinationCompletedPaginationContainer">
+    <button id="prevVaccinationCompletedPage" class="prev-btn">Previous</button>
+    <div class="page-numbers" id="vaccinationCompletedPageNumbers"></div>
+    <button id="nextVaccinationCompletedPage" class="next-btn">Next</button>
+  </div>
+</div>
+
+  <!-- Footer -->
+  <footer class="bg-white p-4 text-xs text-gray-500 text-center">
+    © 2025 R.V.M Hospitals | Developed by Peramsons Software
+  </footer>
+</div>
+
+<!-- CREATE VISITOR MODAL -->
+<div id="new-visitor-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+  <div class="modal-content bg-white rounded-lg shadow-xl overflow-hidden animate-fade-in-down w-full max-w-2xl">
+    <div class="flex items-center justify-between p-4 bg-[#1e3a8a] text-white">
+      <h3 class="text-lg font-semibold">Create Visitor</h3>
+      <button id="close-visitor-modal-btn" class="text-white text-2xl focus:outline-none hover:text-gray-200">&times;</button>
+    </div>
+    <form id="visitorForm" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium">Purpose of Visit <span class="text-red-500">*</span></label>
+        <input type="text" id="modalPurpose" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Visitor Name <span class="text-red-500">*</span></label>
+        <input type="text" id="modalName" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Phone Number <span class="text-red-500">*</span></label>
+        <input type="text" id="modalPhone" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Visitor ID Number <span class="text-red-500">*</span></label>
+        <input type="text" id="modalIdNumber" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Visitor ID Attachment <span class="text-red-500">*</span></label>
+        <input type="file" id="modalIdAttachment" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Number of Visitors <span class="text-red-500">*</span></label>
+        <input type="number" id="modalVisitorCount" class="w-full border p-2 rounded" required>
+      </div>
+      <div class="md:col-span-2 flex justify-end space-x-2">
+        <button type="submit" class="btn btn-primary text-white px-4 py-2 rounded btn-with-icon">
+          <i class="fas fa-user-plus"></i> Create
+        </button>
+        <button type="button" id="cancelVisitorModal" class="bg-gray-400 text-white px-4 py-2 rounded">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CREATE PARCEL MODAL -->
+<div id="new-percel-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+  <div class="modal-content bg-white rounded-lg shadow-xl overflow-hidden animate-fade-in-down w-full max-w-2xl">
+    <div class="flex items-center justify-between p-4 bg-[#1e3a8a] text-white">
+      <h3 class="text-lg font-semibold">Create Parcel</h3>
+      <button id="close-parcel-modal-btn" class="text-white text-2xl focus:outline-none hover:text-gray-200">&times;</button>
+    </div>
+    <form id="parcelForm" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium">Parcel Title <span class="text-red-500">*</span></label>
+        <input type="text" id="modalParcelTitle" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Parcel Category <span class="text-red-500">*</span></label>
+        <select id="modalParcelCategory" class="w-full border p-2 rounded" required>
+          <option value="">Select parcel category</option>
+          <option>Food</option>
+          <option>Cloths</option>
+          <option>Medicine</option>
+          <option>Documents</option>
+          <option>Electronics</option>
+          <option>Medical</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Parcel Type <span class="text-red-500">*</span></label>
+        <select id="modalParcelType" class="w-full border p-2 rounded" required>
+          <option value="">Select Type</option>
+          <option>Sending</option>
+          <option>Receiving</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Sender/Receiver Name <span class="text-red-500">*</span></label>
+        <input type="text" id="modalSenderReceiver" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Phone No <span class="text-red-500">*</span></label>
+        <input type="text" id="modalParcelPhone" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Date <span class="text-red-500">*</span></label>
+        <input type="date" id="modalParcelDate" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Status <span class="text-red-500">*</span></label>
+        <select id="modalParcelStatus" class="w-full border p-2 rounded" required>
+          <option value="">Select Status</option>
+          <option>Delivered</option>
+          <option>In Transit</option>
+          <option>Cancelled</option>
+          <option>Pending</option>
+        </select>
+      </div>
+      <div class="md:col-span-2 flex justify-end space-x-2">
+        <button type="submit" class="btn btn-primary text-white px-4 py-2 rounded btn-with-icon">
+          <i class="fas fa-plus-circle"></i> Create
+        </button>
+        <button type="button" id="cancelParcelModal" class="bg-gray-400 text-white px-4 py-2 rounded">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CREATE GRIEVANCE MODAL -->
+<div id="new-grievance-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+  <div class="modal-content bg-white rounded-lg shadow-xl overflow-hidden animate-fade-in-down w-full max-w-2xl">
+    <div class="flex items-center justify-between p-4 bg-[#1e3a8a] text-white">
+      <h3 class="text-lg font-semibold">Create Grievance</h3>
+      <button id="close-grievance-modal-btn" class="text-white text-2xl focus:outline-none hover:text-gray-200">&times;</button>
+    </div>
+    <form id="grievanceForm" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4 modal-scrollable">
+      <div>
+        <label class="block text-sm font-medium">Grievance Title <span class="text-red-500">*</span></label>
+        <input type="text" id="modalGrievanceTitle" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Category <span class="text-red-500">*</span></label>
+        <select id="modalGrievanceCategory" class="w-full border p-2 rounded" required>
+          <option value="">Select category</option>
+          <option>Food Quality</option>
+          <option>Staff Behavior</option>
+          <option>Medicine Delay</option>
+          <option>Facilities</option>
+          <option>Appointment Issues</option>
+          <option>Billing Issues</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Type <span class="text-red-500">*</span></label>
+        <select id="modalGrievanceType" class="w-full border p-2 rounded" required>
+          <option value="">Select Type</option>
+          <option>Complaint</option>
+          <option>Suggestion</option>
+          <option>Feedback</option>
+          <option>Appreciation</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Raised By <span class="text-red-500">*</span></label>
+        <input type="text" id="modalRaisedBy" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Contact No</label>
+        <input type="text" id="modalGrievanceContact" class="w-full border p-2 rounded">
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Date <span class="text-red-500">*</span></label>
+        <input type="date" id="modalGrievanceDate" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Status <span class="text-red-500">*</span></label>
+        <select id="modalGrievanceStatus" class="w-full border p-2 rounded" required>
+          <option value="">Select Status</option>
+          <option>Open</option>
+          <option>In Progress</option>
+          <option>Resolved</option>
+          <option>Closed</option>
+        </select>
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-sm font-medium">Description</label>
+        <textarea id="modalGrievanceDescription" class="w-full border p-2 rounded" rows="3" placeholder="Enter grievance description..."></textarea>
+      </div>
+      <div class="md:col-span-2 flex justify-end space-x-2 pt-4 border-t">
+        <button type="submit" class="btn btn-primary text-white px-4 py-2 rounded btn-with-icon">
+          <i class="fas fa-flag"></i> Create
+        </button>
+        <button type="button" id="cancelGrievanceModal" class="bg-gray-400 text-white px-4 py-2 rounded">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- VIEW VISITOR MODAL -->
+<div id="view-visitor-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+  <div class="modal-content bg-white rounded-lg shadow-xl w-full max-w-3xl">
+    <!-- Header - Blue Background -->
+    <div class="flex items-center justify-between p-6 bg-blue-900 border-b">
+      <h3 class="text-xl font-semibold text-white">Visitor Details</h3>
+      <button onclick="closeAllModals()" class="text-white hover:bg-blue-800 text-2xl rounded-full w-8 h-8 flex items-center justify-center transition-colors">&times;</button>
+    </div>
+    
+    <!-- Content - Table Layout -->
+    <div class="p-0">
+      <table class="w-full border-collapse">
+        <tbody id="visitor-details-content">
+          <!-- Content will be filled by JavaScript -->
+        </tbody>
+      </table>
+    </div>
+    
+    <!-- Footer -->
+    <div class="flex justify-end p-6 bg-gray-50 border-t">
+      <button onclick="closeAllModals()" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition-colors">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW PARCEL MODAL -->
+<div id="view-parcel-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+  <div class="modal-content bg-white rounded-lg shadow-xl w-full max-w-3xl">
+    <div class="flex items-center justify-between p-6 bg-blue-900 border-b">
+      <h3 class="text-xl font-semibold text-white">Parcel Details</h3>
+      <button onclick="closeAllModals()" class="text-white hover:bg-blue-800 text-2xl rounded-full w-8 h-8 flex items-center justify-content: center transition-colors">&times;</button>
+    </div>
+    <div class="p-0">
+      <table class="w-full border-collapse">
+        <tbody id="parcel-details-content">
+          <!-- Content will be filled by JavaScript -->
+        </tbody>
+      </table>
+    </div>
+    <div class="flex justify-end p-6 bg-gray-50 border-t">
+      <button onclick="closeAllModals()" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition-colors">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- VIEW GRIEVANCE MODAL -->
+<div id="view-grievance-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+  <div class="modal-content bg-white rounded-lg shadow-xl w-full max-w-3xl">
+    <div class="flex items-center justify-between p-6 bg-blue-900 border-b">
+      <h3 class="text-xl font-semibold text-white">Grievance Details</h3>
+      <button onclick="closeAllModals()" class="text-white hover:bg-blue-800 text-2xl rounded-full w-8 h-8 flex items-center justify-content: center transition-colors">&times;</button>
+    </div>
+    <div class="p-0">
+      <table class="w-full border-collapse">
+        <tbody id="grievance-details-content">
+          <!-- Content will be filled by JavaScript -->
+        </tbody>
+      </table>
+    </div>
+    <div class="flex justify-end p-6 bg-gray-50 border-t">
+      <button onclick="closeAllModals()" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition-colors">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- UPDATED DELETE CONFIRMATION MODAL -->
+<div id="delete-confirm-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+  <div class="modal-content bg-white rounded-lg shadow-xl w-full max-w-md">
+    <!-- Header - Blue Background -->
+    <div class="modal-header">
+      <h3 id="delete-modal-title">Delete Visitor</h3>
+      <button class="close-btn" onclick="closeAllModals()">&times;</button>
+    </div>
+    
+    <!-- Content -->
+    <div class="modal-body">
+      <i class="fas fa-exclamation-triangle"></i>
+      <h4>Are you sure?</h4>
+      <p class="delete-message">This action cannot be undone.</p>
+      
+      <div id="delete-item-name">Item Name</div>
+    </div>
+    
+    <!-- Footer -->
+    <div class="modal-footer">
+      <button class="cancel-btn" onclick="closeAllModals()">Cancel</button>
+      <button class="confirm-delete-btn" id="confirm-delete-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- VISITOR INFO POPUP MODAL -->
+<div id="visitor-info-popup" class="visitor-info-popup hidden">
+  <div class="visitor-info-content">
+    <div class="visitor-info-header">
+      <h3>Visitor Information</h3>
+      <button class="visitor-info-close" onclick="closeVisitorInfoPopup()">&times;</button>
+    </div>
+    <div class="visitor-info-body">
+      <table class="visitor-info-table">
+        <tbody id="visitor-info-popup-content">
+          <!-- Content will be filled by JavaScript -->
+        </tbody>
+      </table>
+    </div>
+    <div class="visitor-info-footer">
+      <button onclick="closeVisitorInfoPopup()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT HEALTH REPORT MODAL -->
+<div id="edit-health-report-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+  <div class="modal-content bg-white rounded-lg shadow-xl overflow-hidden animate-fade-in-down w-full max-w-2xl">
+    <div class="flex items-center justify-between p-4 bg-[#1e3a8a] text-white">
+      <h3 class="text-lg font-semibold">Edit Health Report</h3>
+      <button id="close-edit-health-report-modal-btn" class="text-white text-2xl focus:outline-none hover:text-gray-200">&times;</button>
+    </div>
+    <form id="editHealthReportForm" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium">Name <span class="text-red-500">*</span></label>
+        <input type="text" id="editHealthReportName" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Employee ID <span class="text-red-500">*</span></label>
+        <input type="text" id="editHealthReportEmployeeId" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Department <span class="text-red-500">*</span></label>
+        <input type="text" id="editHealthReportDepartment" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Designation <span class="text-red-500">*</span></label>
+        <input type="text" id="editHealthReportDesignation" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Last Checkup Date <span class="text-red-500">*</span></label>
+        <input type="date" id="editHealthReportLastCheckupDate" class="w-full border p-2 rounded" required>
+      </div>
+      <div class="md:col-span-2 flex justify-end space-x-2">
+        <button type="submit" class="btn btn-primary text-white px-4 py-2 rounded btn-with-icon">
+          <i class="fas fa-save"></i> Update
+        </button>
+        <button type="button" id="cancelEditHealthReportModal" class="bg-gray-400 text-white px-4 py-2 rounded">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- EDIT VACCINATION REPORT MODAL -->
+<div id="edit-vaccination-report-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+  <div class="modal-content bg-white rounded-lg shadow-xl overflow-hidden animate-fade-in-down w-full max-w-2xl">
+    <div class="flex items-center justify-between p-4 bg-[#1e3a8a] text-white">
+      <h3 class="text-lg font-semibold">Edit Vaccination Report</h3>
+      <button id="close-edit-vaccination-report-modal-btn" class="text-white text-2xl focus:outline-none hover:text-gray-200">&times;</button>
+    </div>
+    <form id="editVaccinationReportForm" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium">Name <span class="text-red-500">*</span></label>
+        <input type="text" id="editVaccinationReportName" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Employee ID <span class="text-red-500">*</span></label>
+        <input type="text" id="editVaccinationReportEmployeeId" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Department <span class="text-red-500">*</span></label>
+        <input type="text" id="editVaccinationReportDepartment" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Designation <span class="text-red-500">*</span></label>
+        <input type="text" id="editVaccinationReportDesignation" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Vaccine Name <span class="text-red-500">*</span></label>
+        <input type="text" id="editVaccinationReportVaccineName" class="w-full border p-2 rounded" required>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">Dose <span class="text-red-500">*</span></label>
+        <select id="editVaccinationReportDose" class="w-full border p-2 rounded" required>
+          <option value="">Select Dose</option>
+          <option>1st</option>
+          <option>2nd</option>
+          <option>3rd</option>
+          <option>Booster</option>
+          <option>Annual</option>
+        </select>
+      </div>
+      <div class="md:col-span-2 flex justify-end space-x-2">
+        <button type="submit" class="btn btn-primary text-white px-4 py-2 rounded btn-with-icon">
+          <i class="fas fa-save"></i> Update
+        </button>
+        <button type="button" id="cancelEditVaccinationReportModal" class="bg-gray-400 text-white px-4 py-2 rounded">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// =================== GLOBAL VARIABLES ===================
+let visitorData = [];
+let parcelData = [];
+let grievanceData = [];
+let healthReportData = [];
+let vaccinationReportData = [];
+let lastVisitor = null;
+let editingVisitor = null;
+let editingParcel = null;
+let editingGrievance = null;
+let editingHealthReport = null;
+let editingVaccinationReport = null;
+let currentVisitorPage = 1;
+let currentParcelPage = 1;
+let currentGrievancePage = 1;
+let currentHealthReportPage = 1;
+let currentVaccinationReportPage = 1;
+const rowsPerPage = 10;
+let itemToDelete = null;
+
+// =================== INITIALIZATION - ENHANCED ===================
+document.addEventListener('DOMContentLoaded', function() {
+    initializeData();
+    setupEventListeners();
+    setupLoginValidation();
+    initializeTabs();
+    
+    setTimeout(setupTableButtonListeners, 500);
+});
+
+// =================== FIXED DATA INITIALIZATION ===================
+function initializeData() {
+    // Load data from localStorage or initialize with sample data
+    visitorData = loadVisitorData();
+    parcelData = loadParcelData();
+    grievanceData = loadGrievanceData();
+    healthReportData = loadHealthReportData();
+    vaccinationReportData = loadVaccinationReportData();
+    
+    // If no data exists, create sample data
+    if (visitorData.length === 0) {
+        visitorData = [
+            { id: 1, purpose: "Medical Consultation", name: "John Smith", phone: "6302898765", idNumber: "ID12345", idAttachment: "id_proof.jpg", visitorCount: 1, date: "2023-05-20", status: "Active" },
+            { id: 2, purpose: "Patient Visit", name: "Sarah Johnson", phone: "6302876543", idNumber: "ID67890", idAttachment: "id_card.png", visitorCount: 2, date: "2023-05-19", status: "Inactive" },
+            { id: 3, purpose: "Delivery", name: "Mike Williams", phone: "6302865432", idNumber: "ID54321", idAttachment: "license.jpg", visitorCount: 1, date: "2023-05-18", status: "Active" },
+            { id: 4, purpose: "Meeting", name: "Priya Kumar", phone: "6302854321", idNumber: "ID09876", idAttachment: "passport.jpg", visitorCount: 3, date: "2023-05-17", status: "Active" },
+            { id: 5, purpose: "Interview", name: "Robert Brown", phone: "6302843210", idNumber: "ID11223", idAttachment: "aadhar.jpg", visitorCount: 1, date: "2023-05-16", status: "Inactive" },
+            { id: 6, purpose: "Training", name: "Lisa Anderson", phone: "6302832109", idNumber: "ID44556", idAttachment: "voter_id.jpg", visitorCount: 2, date: "2023-05-15", status: "Active" },
+            { id: 7, purpose: "Consultation", name: "David Wilson", phone: "6302821098", idNumber: "ID77889", idAttachment: "pan_card.jpg", visitorCount: 1, date: "2023-05-14", status: "Active" },
+            { id: 8, purpose: "Patient Visit", name: "Jennifer Lee", phone: "6302810987", idNumber: "ID99001", idAttachment: "driving_license.jpg", visitorCount: 2, date: "2023-05-13", status: "Inactive" },
+            { id: 9, purpose: "Delivery", name: "James Taylor", phone: "6302809876", idNumber: "ID22334", idAttachment: "passport.jpg", visitorCount: 1, date: "2023-05-12", status: "Active" },
+            { id: 10, purpose: "Meeting", name: "Emily Clark", phone: "6302798765", idNumber: "ID55667", idAttachment: "id_card.png", visitorCount: 4, date: "2023-05-11", status: "Active" }
+        ];
+        saveVisitorData(visitorData);
+    }
+
+    if (parcelData.length === 0) {
+        parcelData = [
+            { id: 1, title: "Medical Supplies", category: "Medicine", type: "Receiving", sender: "Raja Shaker", contact: "6302898765", date: "2023-05-20", status: "Delivered" },
+            { id: 2, title: "Patient Documents", category: "Documents", type: "Sending", sender: "John Smith", contact: "6302876543", date: "2023-05-19", status: "In Transit" },
+            { id: 3, title: "Lab Equipment", category: "Electronics", type: "Receiving", sender: "Sarah Johnson", contact: "6302865432", date: "2023-05-18", status: "Pending" },
+            { id: 4, title: "Food Items", category: "Food", type: "Receiving", sender: "Mike Williams", contact: "6302854321", date: "2023-05-17", status: "Delivered" },
+            { id: 5, title: "Clothing", category: "Cloths", type: "Sending", sender: "Priya Kumar", contact: "6302843210", date: "2023-05-16", status: "Cancelled" },
+            { id: 6, title: "Medical Records", category: "Documents", type: "Receiving", sender: "Robert Brown", contact: "6302832109", date: "2023-05-15", status: "Delivered" },
+            { id: 7, title: "Surgical Tools", category: "Medical", type: "Receiving", sender: "Lisa Anderson", contact: "6302821098", date: "2023-05-14", status: "In Transit" },
+            { id: 8, title: "Patient Belongings", category: "Cloths", type: "Sending", sender: "David Wilson", contact: "6302810987", date: "2023-05-13", status: "Pending" },
+            { id: 9, title: "Emergency Medicine", category: "Medicine", type: "Receiving", sender: "Jennifer Lee", contact: "6302809876", date: "2023-05-12", status: "Delivered" },
+            { id: 10, title: "Lab Reports", category: "Documents", type: "Sending", sender: "James Taylor", contact: "6302798765", date: "2023-05-11", status: "In Transit" }
+        ];
+        saveParcelData(parcelData);
+    }
+
+    if (grievanceData.length === 0) {
+        grievanceData = [
+            { id: 1, title: "Food Quality Issue", category: "Food Quality", type: "Complaint", raisedBy: "Patient", contact: "9876543210", date: "2023-05-20", status: "Open", description: "Food was cold and tasteless" },
+            { id: 2, title: "Rude Staff Behavior", category: "Staff Behavior", type: "Complaint", raisedBy: "Visitor", contact: "8765432109", date: "2023-05-19", status: "In Progress", description: "Security guard was very rude" },
+            { id: 3, title: "Medicine Delay", category: "Medicine Delay", type: "Complaint", raisedBy: "Patient", contact: "7654321098", date: "2023-05-18", status: "Resolved", description: "Medicine was delayed by 2 hours" },
+            { id: 4, title: "Cleanliness Issue", category: "Facilities", type: "Complaint", raisedBy: "Visitor", contact: "6543210987", date: "2023-05-17", status: "Closed", description: "Washrooms were not clean" },
+            { id: 5, title: "Appointment Delay", category: "Appointment Issues", type: "Complaint", raisedBy: "Patient", contact: "5432109876", date: "2023-05-16", status: "Open", description: "Doctor was 30 minutes late" },
+            { id: 6, title: "Billing Error", category: "Billing Issues", type: "Complaint", raisedBy: "Patient", contact: "4321098765", date: "2023-05-15", status: "In Progress", description: "Charged for services not provided" },
+            { id: 7, title: "Parking Issue", category: "Facilities", type: "Complaint", raisedBy: "Visitor", contact: "3210987654", date: "2023-05-14", status: "Resolved", description: "No parking space available" },
+            { id: 8, title: "Excellent Service", category: "Staff Behavior", type: "Appreciation", raisedBy: "Patient", contact: "2109876543", date: "2023-05-13", status: "Closed", description: "Nursing staff was very helpful" },
+            { id: 9, title: "Waiting Time", category: "Appointment Issues", type: "Suggestion", raisedBy: "Visitor", contact: "1098765432", date: "2023-05-12", status: "Open", description: "Reduce waiting time in OPD" },
+            { id: 10, title: "Food Suggestions", category: "Food Quality", type: "Feedback", raisedBy: "Patient", contact: "0987654321", date: "2023-05-11", status: "In Progress", description: "Include more vegetarian options" }
+        ];
+        saveGrievanceData(grievanceData);
+    }
+
+    // =================== UPDATED HEALTH REPORTS DATA (NO STATUS FIELD) ===================
+    // =================== FIXED HEALTH REPORTS DATA ===================
+if (healthReportData.length === 0) {
+    healthReportData = [
+        // Appointment Status (10 records)
+        { id: 1, name: "John Smith", employeeId: "EMP001", department: "Cardiology", designation: "Senior Doctor", lastCheckupDate: "2023-05-20", appointmentDate: "2023-06-01", status: "appointment" },
+        { id: 2, name: "Sarah Johnson", employeeId: "EMP002", department: "Neurology", designation: "Nurse", lastCheckupDate: "2023-05-19", appointmentDate: "2023-06-02", status: "appointment" },
+        { id: 3, name: "Mike Williams", employeeId: "EMP003", department: "Pediatrics", designation: "Doctor", lastCheckupDate: "2023-05-18", appointmentDate: "2023-06-03", status: "appointment" },
+        { id: 4, name: "Priya Kumar", employeeId: "EMP004", department: "Orthopedics", designation: "Physician", lastCheckupDate: "2023-05-17", appointmentDate: "2023-06-04", status: "appointment" },
+        { id: 5, name: "Robert Brown", employeeId: "EMP005", department: "Dermatology", designation: "Specialist", lastCheckupDate: "2023-05-16", appointmentDate: "2023-06-05", status: "appointment" },
+        { id: 6, name: "Lisa Anderson", employeeId: "EMP006", department: "Ophthalmology", designation: "Nurse", lastCheckupDate: "2023-05-15", appointmentDate: "2023-06-06", status: "appointment" },
+        { id: 7, name: "David Wilson", employeeId: "EMP007", department: "ENT", designation: "Doctor", lastCheckupDate: "2023-05-14", appointmentDate: "2023-06-07", status: "appointment" },
+        { id: 8, name: "Jennifer Lee", employeeId: "EMP008", department: "Gynecology", designation: "Specialist", lastCheckupDate: "2023-05-13", appointmentDate: "2023-06-08", status: "appointment" },
+        { id: 9, name: "James Taylor", employeeId: "EMP009", department: "Urology", designation: "Doctor", lastCheckupDate: "2023-05-12", appointmentDate: "2023-06-09", status: "appointment" },
+        { id: 10, name: "Emily Clark", employeeId: "EMP010", department: "Psychiatry", designation: "Counselor", lastCheckupDate: "2023-05-11", appointmentDate: "2023-06-10", status: "appointment" },
+        
+        // Scheduled Status (10 records)
+        { id: 1, name: "Michael Davis", employeeId: "EMP011", department: "Cardiology", designation: "Technician", lastCheckupDate: "2023-04-01", appointmentDate: "2023-06-15", status: "scheduled" },
+        { id: 2, name: "Amanda White", employeeId: "EMP012", department: "Neurology", designation: "Nurse", lastCheckupDate: "2023-04-02", appointmentDate: "2023-06-16", status: "scheduled" },
+        { id: 3, name: "Christopher Martin", employeeId: "EMP013", department: "Pediatrics", designation: "Doctor", lastCheckupDate: "2023-04-03", appointmentDate: "2023-06-17", status: "scheduled" },
+        { id: 4, name: "Jessica Harris", employeeId: "EMP014", department: "Orthopedics", designation: "Physician", lastCheckupDate: "2023-04-04", appointmentDate: "2023-06-18", status: "scheduled" },
+        { id: 5, name: "Daniel Thompson", employeeId: "EMP015", department: "Dermatology", designation: "Specialist", lastCheckupDate: "2023-04-05", appointmentDate: "2023-06-19", status: "scheduled" },
+        { id: 6, name: "Sophia Garcia", employeeId: "EMP016", department: "Ophthalmology", designation: "Nurse", lastCheckupDate: "2023-04-06", appointmentDate: "2023-06-20", status: "scheduled" },
+        { id: 7, name: "Matthew Rodriguez", employeeId: "EMP017", department: "ENT", designation: "Doctor", lastCheckupDate: "2023-04-07", appointmentDate: "2023-06-21", status: "scheduled" },
+        { id: 8, name: "Olivia Martinez", employeeId: "EMP018", department: "Gynecology", designation: "Specialist", lastCheckupDate: "2023-04-08", appointmentDate: "2023-06-22", status: "scheduled" },
+        { id: 9, name: "Andrew Lewis", employeeId: "EMP019", department: "Urology", designation: "Doctor", lastCheckupDate: "2023-04-09", appointmentDate: "2023-06-23", status: "scheduled" },
+        { id: 10, name: "Isabella Walker", employeeId: "EMP020", department: "Psychiatry", designation: "Counselor", lastCheckupDate: "2023-04-10", appointmentDate: "2023-06-24", status: "scheduled" },
+        
+        // Completed Status (10 records)
+        { id: 1, name: "William Hall", employeeId: "EMP021", department: "Cardiology", designation: "Technician", lastCheckupDate: "2023-03-01", appointmentDate: "2023-05-15", status: "completed" },
+        { id: 2, name: "Mia Allen", employeeId: "EMP022", department: "Neurology", designation: "Nurse", lastCheckupDate: "2023-03-02", appointmentDate: "2023-05-16", status: "completed" },
+        { id: 3, name: "Ethan Young", employeeId: "EMP023", department: "Pediatrics", designation: "Doctor", lastCheckupDate: "2023-03-03", appointmentDate: "2023-05-17", status: "completed" },
+        { id: 4, name: "Ava King", employeeId: "EMP024", department: "Orthopedics", designation: "Physician", lastCheckupDate: "2023-03-04", appointmentDate: "2023-05-18", status: "completed" },
+        { id: 5, name: "Alexander Wright", employeeId: "EMP025", department: "Dermatology", designation: "Specialist", lastCheckupDate: "2023-03-05", appointmentDate: "2023-05-19", status: "completed" },
+        { id: 6, name: "Charlotte Scott", employeeId: "EMP026", department: "Ophthalmology", designation: "Nurse", lastCheckupDate: "2023-03-06", appointmentDate: "2023-05-20", status: "completed" },
+        { id: 7, name: "Benjamin Green", employeeId: "EMP027", department: "ENT", designation: "Doctor", lastCheckupDate: "2023-03-07", appointmentDate: "2023-05-21", status: "completed" },
+        { id: 8, name: "Harper Adams", employeeId: "EMP028", department: "Gynecology", designation: "Specialist", lastCheckupDate: "2023-03-08", appointmentDate: "2023-05-22", status: "completed" },
+        { id: 9, name: "Samuel Baker", employeeId: "EMP029", department: "Urology", designation: "Doctor", lastCheckupDate: "2023-03-09", appointmentDate: "2023-05-23", status: "completed" },
+        { id: 10, name: "Evelyn Nelson", employeeId: "EMP030", department: "Psychiatry", designation: "Counselor", lastCheckupDate: "2023-03-10", appointmentDate: "2023-05-24", status: "completed" }
+    ];
+    saveHealthReportData(healthReportData);
+}
+
+    // =================== COMPLETE VACCINATION REPORTS DATA ===================
+    if (vaccinationReportData.length === 0) {
+        vaccinationReportData = [
+            // ========== VACCINES DEPT. TAB (10 records) - No scheduled/vaccinated dates ==========
+            { id: 1, name: "John Smith", employeeId: "EMP001", department: "Cardiology", designation: "Senior Doctor", vaccineName: "COVID-19", dose: "1st" },
+            { id: 2, name: "Sarah Johnson", employeeId: "EMP002", department: "Neurology", designation: "Nurse", vaccineName: "COVID-19", dose: "2nd" },
+            { id: 3, name: "Mike Williams", employeeId: "EMP003", department: "Pediatrics", designation: "Doctor", vaccineName: "Influenza", dose: "Annual" },
+            { id: 4, name: "Priya Kumar", employeeId: "EMP004", department: "Orthopedics", designation: "Physician", vaccineName: "Hepatitis B", dose: "1st" },
+            { id: 5, name: "Robert Brown", employeeId: "EMP005", department: "Dermatology", designation: "Specialist", vaccineName: "Tetanus", dose: "Booster" },
+            { id: 6, name: "Lisa Anderson", employeeId: "EMP006", department: "Ophthalmology", designation: "Nurse", vaccineName: "MMR", dose: "2nd" },
+            { id: 7, name: "David Wilson", employeeId: "EMP007", department: "ENT", designation: "Doctor", vaccineName: "Varicella", dose: "1st" },
+            { id: 8, name: "Jennifer Lee", employeeId: "EMP008", department: "Gynecology", designation: "Specialist", vaccineName: "HPV", dose: "2nd" },
+            { id: 9, name: "James Taylor", employeeId: "EMP009", department: "Urology", designation: "Doctor", vaccineName: "Pneumococcal", dose: "Single" },
+            { id: 10, name: "Emily Clark", employeeId: "EMP010", department: "Psychiatry", designation: "Counselor", vaccineName: "Shingles", dose: "1st" },
+            
+            // ========== SCHEDULED TAB (15 records) - Has scheduled date but no vaccinated date ==========
+            { id: 1, name: "Michael Davis", employeeId: "EMP011", department: "Cardiology", designation: "Technician", vaccineName: "COVID-19", dose: "1st", scheduledDate: "2023-06-15" },
+            { id: 2, name: "Amanda White", employeeId: "EMP012", department: "Neurology", designation: "Nurse", vaccineName: "COVID-19", dose: "2nd", scheduledDate: "2023-06-16" },
+            { id: 3, name: "Christopher Martin", employeeId: "EMP013", department: "Pediatrics", designation: "Doctor", vaccineName: "Influenza", dose: "Annual", scheduledDate: "2023-06-17" },
+            { id: 4, name: "Jessica Harris", employeeId: "EMP014", department: "Orthopedics", designation: "Physician", vaccineName: "Hepatitis B", dose: "2nd", scheduledDate: "2023-06-18" },
+            { id: 5, name: "Daniel Thompson", employeeId: "EMP015", department: "Dermatology", designation: "Specialist", vaccineName: "Tetanus", dose: "Booster", scheduledDate: "2023-06-19" },
+            { id: 6, name: "Sophia Garcia", employeeId: "EMP016", department: "Ophthalmology", designation: "Nurse", vaccineName: "MMR", dose: "1st", scheduledDate: "2023-06-20" },
+            { id: 7, name: "Matthew Rodriguez", employeeId: "EMP017", department: "ENT", designation: "Doctor", vaccineName: "Varicella", dose: "2nd", scheduledDate: "2023-06-21" },
+            { id: 8, name: "Olivia Martinez", employeeId: "EMP018", department: "Gynecology", designation: "Specialist", vaccineName: "HPV", dose: "3rd", scheduledDate: "2023-06-22" },
+            { id: 9, name: "Andrew Lewis", employeeId: "EMP019", department: "Urology", designation: "Doctor", vaccineName: "Pneumococcal", dose: "Single", scheduledDate: "2023-06-23" },
+            { id: 10, name: "Isabella Walker", employeeId: "EMP020", department: "Psychiatry", designation: "Counselor", vaccineName: "Shingles", dose: "2nd", scheduledDate: "2023-06-24" },
+            { id: 11, name: "William Hall", employeeId: "EMP021", department: "Emergency", designation: "Paramedic", vaccineName: "Rabies", dose: "1st", scheduledDate: "2023-06-25" },
+            { id: 12, name: "Mia Allen", employeeId: "EMP022", department: "Radiology", designation: "Technician", vaccineName: "Typhoid", dose: "Single", scheduledDate: "2023-06-26" },
+            { id: 13, name: "Ethan Young", employeeId: "EMP023", department: "Pathology", designation: "Lab Assistant", vaccineName: "Yellow Fever", dose: "Single", scheduledDate: "2023-06-27" },
+            { id: 14, name: "Ava King", employeeId: "EMP024", department: "Pharmacy", designation: "Pharmacist", vaccineName: "Cholera", dose: "1st", scheduledDate: "2023-06-28" },
+            { id: 15, name: "Alexander Wright", employeeId: "EMP025", department: "Administration", designation: "Manager", vaccineName: "Japanese Encephalitis", dose: "1st", scheduledDate: "2023-06-29" },
+            
+            // ========== COMPLETED TAB (15 records) - Has both scheduled and vaccinated dates ==========
+            { id: 1, name: "Charlotte Scott", employeeId: "EMP026", department: "Cardiology", designation: "Technician", vaccineName: "COVID-19", dose: "Booster", scheduledDate: "2023-05-15", vaccinatedDate: "2023-05-15" },
+            { id: 2, name: "Benjamin Green", employeeId: "EMP027", department: "Neurology", designation: "Nurse", vaccineName: "COVID-19", dose: "Annual", scheduledDate: "2023-05-16", vaccinatedDate: "2023-05-16" },
+            { id: 3, name: "Harper Adams", employeeId: "EMP028", department: "Pediatrics", designation: "Doctor", vaccineName: "Influenza", dose: "Annual", scheduledDate: "2023-05-17", vaccinatedDate: "2023-05-17" },
+            { id: 29, name: "Samuel Baker", employeeId: "EMP029", department: "Orthopedics", designation: "Physician", vaccineName: "Hepatitis B", dose: "Complete", scheduledDate: "2023-05-18", vaccinatedDate: "2023-05-18" },
+            { id: 4, name: "Evelyn Nelson", employeeId: "EMP030", department: "Dermatology", designation: "Specialist", vaccineName: "Tetanus", dose: "Complete", scheduledDate: "2023-05-19", vaccinatedDate: "2023-05-19" },
+            { id: 5, name: "Henry Carter", employeeId: "EMP031", department: "Ophthalmology", designation: "Nurse", vaccineName: "MMR", dose: "Complete", scheduledDate: "2023-05-20", vaccinatedDate: "2023-05-20" },
+            { id: 6, name: "Luna Perez", employeeId: "EMP032", department: "ENT", designation: "Doctor", vaccineName: "Varicella", dose: "Complete", scheduledDate: "2023-05-21", vaccinatedDate: "2023-05-21" },
+            { id: 7, name: "Jack Roberts", employeeId: "EMP033", department: "Gynecology", designation: "Specialist", vaccineName: "HPV", dose: "Complete", scheduledDate: "2023-05-22", vaccinatedDate: "2023-05-22" },
+            { id: 8, name: "Grace Mitchell", employeeId: "EMP034", department: "Urology", designation: "Doctor", vaccineName: "Pneumococcal", dose: "Complete", scheduledDate: "2023-05-23", vaccinatedDate: "2023-05-23" },
+            { id: 9, name: "Owen Torres", employeeId: "EMP035", department: "Psychiatry", designation: "Counselor", vaccineName: "Shingles", dose: "Complete", scheduledDate: "2023-05-24", vaccinatedDate: "2023-05-24" },
+            { id: 10, name: "Zoe Evans", employeeId: "EMP036", department: "Emergency", designation: "Paramedic", vaccineName: "Rabies", dose: "Complete", scheduledDate: "2023-05-25", vaccinatedDate: "2023-05-25" },
+            { id: 11, name: "Lucas Phillips", employeeId: "EMP037", department: "Radiology", designation: "Technician", vaccineName: "Typhoid", dose: "Complete", scheduledDate: "2023-05-26", vaccinatedDate: "2023-05-26" },
+            { id: 12, name: "Stella Campbell", employeeId: "EMP038", department: "Pathology", designation: "Lab Assistant", vaccineName: "Yellow Fever", dose: "Complete", scheduledDate: "2023-05-27", vaccinatedDate: "2023-05-27" },
+            { id: 13, name: "Leo Parker", employeeId: "EMP039", department: "Pharmacy", designation: "Pharmacist", vaccineName: "Cholera", dose: "Complete", scheduledDate: "2023-05-28", vaccinatedDate: "2023-05-28" },
+            { id: 14, name: "Lily Edwards", employeeId: "EMP040", department: "Administration", designation: "Manager", vaccineName: "Japanese Encephalitis", dose: "Complete", scheduledDate: "2023-05-29", vaccinatedDate: "2023-05-29" }
+        ];
+        saveVaccinationReportData(vaccinationReportData);
+    }
+}
+
+// =================== TAB INITIALIZATION ===================
+function initializeTabs() {
+    // Health reports tabs
+    document.querySelectorAll('#health-reports-page .status-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            // Remove active class from all tabs
+            document.querySelectorAll('#health-reports-page .status-tab').forEach(t => {
+                t.classList.remove('active');
+            });
+            
+            // Add active class to clicked tab
+            this.classList.add('active');
+            
+            // Hide all tab contents
+            document.querySelectorAll('#health-reports-page .tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Show the active tab content
+            const activeStatus = this.getAttribute('data-status');
+            const activeContent = document.getElementById(`${activeStatus}-tab-content`);
+            if (activeContent) {
+                activeContent.classList.remove('hidden');
+            }
+            
+            // Reset pagination and render table
+            currentHealthReportPage = 1;
+            renderHealthReportTable();
+        });
+    });
+
+    // Vaccination reports tabs
+    document.querySelectorAll('#vaccination-reports-page .status-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+            // Remove active class from all tabs
+            document.querySelectorAll('#vaccination-reports-page .status-tab').forEach(t => {
+                t.classList.remove('active');
+            });
+            
+            // Add active class to clicked tab
+            this.classList.add('active');
+            
+            // Hide all tab contents
+            document.querySelectorAll('#vaccination-reports-page .tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Show the active tab content
+            const activeStatus = this.getAttribute('data-status');
+            let activeContentId;
+            
+            if (activeStatus === 'vaccines-dept') {
+                activeContentId = 'vaccines-dept-tab-content';
+            } else if (activeStatus === 'scheduled') {
+                activeContentId = 'scheduled-vaccination-tab-content';
+            } else if (activeStatus === 'completed') {
+                activeContentId = 'completed-vaccination-tab-content';
+            }
+            
+            const activeContent = document.getElementById(activeContentId);
+            if (activeContent) {
+                activeContent.classList.remove('hidden');
+            }
+            
+            // Reset pagination and render table
+            currentVaccinationReportPage = 1;
+            renderVaccinationReportTable();
+        });
+    });
+}
+
+// =================== EVENT LISTENERS SETUP ===================
+function setupEventListeners() {
+    // Sidebar toggle
+    document.getElementById('sidebarToggle').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.add('active');
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebarOverlay').classList.add('active');
+      }
+    });
+
+    document.getElementById('closeSidebar').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('active');
+      document.getElementById('sidebarOverlay').classList.remove('active');
+    });
+
+    document.getElementById('sidebarOverlay').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('active');
+      document.getElementById('sidebarOverlay').classList.remove('active');
+    });
+
+    // Navigation
+    document.getElementById("settingsBtn").addEventListener("click", () => {
+      showPage("settings-page");
+    });
+
+    document.getElementById("purposeVisitBtn").addEventListener("click", () => {
+      showPage("visitor-page", renderVisitorTable);
+    });
+
+    document.getElementById("parcelTypeBtn").addEventListener("click", () => {
+      showPage("parcel-page", renderParcelTable);
+    });
+
+    document.getElementById("grievanceBtn").addEventListener("click", () => {
+      showPage("grievance-page", renderGrievanceTable);
+    });
+
+    document.getElementById("healthReportsBtn").addEventListener("click", () => {
+      showPage("health-reports-page", renderHealthReportTable);
+    });
+
+    document.getElementById("vaccinationReportsBtn").addEventListener("click", () => {
+      showPage("vaccination-reports-page", renderVaccinationReportTable);
+    });
+
+    document.getElementById("breadcrumbDashboard").addEventListener("click", () => {
+      showPage("dashboard-page");
+    });
+
+    document.getElementById("breadcrumbSettings").addEventListener("click", () => {
+      showPage("settings-page");
+    });
+
+    // Modal buttons
+    document.getElementById("createVisitorBtn").onclick = () => {
+      editingVisitor = null;
+      document.getElementById("visitorForm").reset();
+      document.getElementById("new-visitor-modal").classList.remove("hidden");
+    };
+
+    document.getElementById("createParcelBtn").onclick = () => {
+      editingParcel = null;
+      document.getElementById("parcelForm").reset();
+      document.getElementById("new-percel-modal").classList.remove("hidden");
+    };
+
+    document.getElementById("createGrievanceBtn").onclick = () => {
+      editingGrievance = null;
+      document.getElementById("grievanceForm").reset();
+      document.getElementById("new-grievance-modal").classList.remove("hidden");
+    };
+
+    document.getElementById("visitorInfoBtn").addEventListener("click", openVisitorInfoPopup);
+
+    // Form submissions
+    document.getElementById("visitorForm").addEventListener("submit", handleVisitorFormSubmit);
+    document.getElementById("parcelForm").addEventListener("submit", handleParcelFormSubmit);
+    document.getElementById("grievanceForm").addEventListener("submit", handleGrievanceFormSubmit);
+    document.getElementById("editHealthReportForm").addEventListener("submit", handleEditHealthReportSubmit);
+    document.getElementById("editVaccinationReportForm").addEventListener("submit", handleEditVaccinationReportSubmit);
+
+    // Pagination
+    setupPaginationListeners();
+
+    // Search
+    setupSearchListeners();
+
+    // Modal close buttons
+    setupModalCloseListeners();
+
+    // Delete confirmation
+    document.getElementById("confirm-delete-btn").addEventListener("click", handleDeleteConfirmation);
+    
+    // Global search
+    document.getElementById('globalSearch').addEventListener('input', handleGlobalSearch);
+
+    // Export/Import buttons
+    document.getElementById("importVisitorBtn").addEventListener("click", () => {
+      document.getElementById("importVisitorFile").click();
+    });
+    
+    document.getElementById("exportVisitorBtn").addEventListener("click", exportVisitorData);
+    
+    document.getElementById("importParcelBtn").addEventListener("click", () => {
+      document.getElementById("importParcelFile").click();
+    });
+    
+    document.getElementById("exportParcelBtn").addEventListener("click", exportParcelData);
+    
+    document.getElementById("importGrievanceBtn").addEventListener("click", () => {
+      document.getElementById("importGrievanceFile").click();
+    });
+    
+    document.getElementById("exportGrievanceBtn").addEventListener("click", exportGrievanceData);
+
+    // File import handlers
+    document.getElementById("importVisitorFile").addEventListener("change", handleVisitorImport);
+    document.getElementById("importParcelFile").addEventListener("change", handleParcelImport);
+    document.getElementById("importGrievanceFile").addEventListener("change", handleGrievanceImport);
+
+    // Initialize table button listeners
+    setupTableButtonListeners();
+}
+
+// =================== LOGIN VALIDATION - HIDDEN PASSWORD REQUIREMENTS ===================
+function setupLoginValidation() {
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const emailValidation = document.getElementById('emailValidation');
+    const passwordValidation = document.getElementById('passwordValidation');
+    const passwordRequirements = document.getElementById('passwordRequirements');
+    
+    // Hide password requirements completely
+    passwordRequirements.classList.add('hidden');
+    
+    emailInput.addEventListener('input', function() {
+        const value = emailInput.value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const crnRegex = /^[A-Z0-9]{6,12}$/;
+        
+        if (value === '') {
+            emailValidation.textContent = '';
+            emailInput.classList.remove('input-error', 'input-success');
+        } else if (emailRegex.test(value) || crnRegex.test(value)) {
+            emailValidation.textContent = 'Valid email/CRN format';
+            emailValidation.className = 'validation-message success';
+            emailInput.classList.remove('input-error');
+            emailInput.classList.add('input-success');
+        } else {
+            emailValidation.textContent = 'Please enter a valid email or CRN';
+            emailValidation.className = 'validation-message error';
+            emailInput.classList.remove('input-success');
+            emailInput.classList.add('input-error');
+        }
+    });
+    
+    passwordInput.addEventListener('input', function() {
+        const value = passwordInput.value;
+        
+        const hasMinLength = value.length >= 8;
+        const hasUppercase = /[A-Z]/.test(value);
+        const hasLowercase = /[a-z]/.test(value);
+        const hasNumber = /[0-9]/.test(value);
+        const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(value);
+        
+        const isValid = hasMinLength && hasUppercase && hasLowercase && hasNumber && hasSpecial;
+        
+        if (value === '') {
+            passwordValidation.textContent = '';
+            passwordInput.classList.remove('input-error', 'input-success');
+        } else if (isValid) {
+            passwordValidation.textContent = 'Password meets all requirements';
+            passwordValidation.className = 'validation-message success';
+            passwordInput.classList.remove('input-error');
+            passwordInput.classList.add('input-success');
+        } else {
+            passwordValidation.textContent = 'Password does not meet all requirements';
+            passwordValidation.className = 'validation-message error';
+            passwordInput.classList.remove('input-success');
+            passwordInput.classList.add('input-error');
+        }
+    });
+    
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const emailValue = emailInput.value.trim();
+        const passwordValue = passwordInput.value;
+        
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const crnRegex = /^[A-Z0-9]{6,12}$/;
+        
+        if (!emailRegex.test(emailValue) && !crnRegex.test(emailValue)) {
+            emailValidation.textContent = 'Please enter a valid email or CRN';
+            emailValidation.className = 'validation-message error';
+            emailInput.classList.add('input-error');
+            return;
+        }
+        
+        const hasMinLength = passwordValue.length >= 8;
+        const hasUppercase = /[A-Z]/.test(passwordValue);
+        const hasLowercase = /[a-z]/.test(passwordValue);
+        const hasNumber = /[0-9]/.test(passwordValue);
+        const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(passwordValue);
+        
+        if (!(hasMinLength && hasUppercase && hasLowercase && hasNumber && hasSpecial)) {
+            passwordValidation.textContent = 'Password does not meet all requirements';
+            passwordValidation.className = 'validation-message error';
+            passwordInput.classList.add('input-error');
+            return;
+        }
+        
+        login();
+    });
+}
+// =================== PAGE NAVIGATION - ENHANCED ===================
+function showPage(pageId, callback) {
+    const pages = [
+      "dashboard-page",
+      "settings-page",
+      "visitor-page",
+      "parcel-page",
+      "grievance-page",
+      "health-reports-page",
+      "vaccination-reports-page"
+    ];
+    
+    pages.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add("hidden");
+      }
+    });
+    
+    const target = document.getElementById(pageId);
+    if (target) {
+      target.classList.remove("hidden");
+      closeSidebarOnMobile();
+      
+      if (typeof callback === "function") {
+        setTimeout(callback, 100);
+      }
+      
+      // Always setup table button listeners when showing a page with tables
+      if (pageId.includes('reports') || pageId.includes('visitor') || 
+          pageId.includes('parcel') || pageId.includes('grievance')) {
+        setTimeout(setupTableButtonListeners, 200);
+      }
+    }
+}
+
+// =================== FORM HANDLERS ===================
+function handleVisitorFormSubmit(e) {
+    e.preventDefault();
+    const formData = {
+      id: editingVisitor ? editingVisitor.id : getNextVisitorId(),
+      purpose: document.getElementById("modalPurpose").value,
+      name: document.getElementById("modalName").value,
+      phone: document.getElementById("modalPhone").value,
+      idNumber: document.getElementById("modalIdNumber").value,
+      idAttachment: document.getElementById("modalIdAttachment").files[0]?.name || "No file chosen",
+      visitorCount: document.getElementById("modalVisitorCount").value,
+      date: new Date().toLocaleDateString(),
+      status: "Active"
+    };
+
+    if(editingVisitor) {
+      const index = visitorData.findIndex(item => item.id === editingVisitor.id);
+      if (index !== -1) {
+        visitorData[index] = formData;
+      }
+    } else {
+      visitorData.push(formData);
+    }
+
+    lastVisitor = formData;
+    
+    saveVisitorData(visitorData);
+    document.getElementById("new-visitor-modal").classList.add("hidden");
+    document.getElementById("visitorForm").reset();
+    renderVisitorTable();
+    showNotification("Visitor created successfully!", "success");
+}
+
+function handleParcelFormSubmit(e) {
+    e.preventDefault();
+    const formData = {
+      id: editingParcel ? editingParcel.id : getNextParcelId(),
+      title: document.getElementById("modalParcelTitle").value,
+      category: document.getElementById("modalParcelCategory").value,
+      type: document.getElementById("modalParcelType").value,
+      sender: document.getElementById("modalSenderReceiver").value,
+      contact: document.getElementById("modalParcelPhone").value,
+      date: document.getElementById("modalParcelDate").value,
+      status: document.getElementById("modalParcelStatus").value
+    };
+
+    if(editingParcel) {
+      const index = parcelData.findIndex(item => item.id === editingParcel.id);
+      if (index !== -1) {
+        parcelData[index] = formData;
+      }
+    } else {
+      parcelData.push(formData);
+    }
+
+    saveParcelData(parcelData);
+    document.getElementById("new-percel-modal").classList.add("hidden");
+    document.getElementById("parcelForm").reset();
+    renderParcelTable();
+    showNotification("Parcel created successfully!", "success");
+}
+
+function handleGrievanceFormSubmit(e) {
+    e.preventDefault();
+    const formData = {
+      id: editingGrievance ? editingGrievance.id : getNextGrievanceId(),
+      title: document.getElementById("modalGrievanceTitle").value,
+      category: document.getElementById("modalGrievanceCategory").value,
+      type: document.getElementById("modalGrievanceType").value,
+      raisedBy: document.getElementById("modalRaisedBy").value,
+      contact: document.getElementById("modalGrievanceContact").value,
+      date: document.getElementById("modalGrievanceDate").value,
+      status: document.getElementById("modalGrievanceStatus").value,
+      description: document.getElementById("modalGrievanceDescription").value
+    };
+
+    if(editingGrievance) {
+      const index = grievanceData.findIndex(item => item.id === editingGrievance.id);
+      if (index !== -1) {
+        grievanceData[index] = formData;
+      }
+    } else {
+      grievanceData.push(formData);
+    }
+
+    saveGrievanceData(grievanceData);
+    document.getElementById("new-grievance-modal").classList.add("hidden");
+    document.getElementById("grievanceForm").reset();
+    renderGrievanceTable();
+    showNotification("Grievance created successfully!", "success");
+}
+
+function handleEditHealthReportSubmit(e) {
+    e.preventDefault();
+    if (!editingHealthReport) return;
+    
+    const formData = {
+      id: editingHealthReport.id,
+      name: document.getElementById('editHealthReportName').value,
+      employeeId: document.getElementById('editHealthReportEmployeeId').value,
+      department: document.getElementById('editHealthReportDepartment').value,
+      designation: document.getElementById('editHealthReportDesignation').value,
+      lastCheckupDate: document.getElementById('editHealthReportLastCheckupDate').value
+    };
+    
+    const index = healthReportData.findIndex(item => item.id === editingHealthReport.id);
+    if (index !== -1) {
+      healthReportData[index] = formData;
+      saveHealthReportData(healthReportData);
+      renderHealthReportTable();
+      showNotification('Health report updated successfully!', 'success');
+    }
+    
+    closeAllModals();
+}
+
+function handleEditVaccinationReportSubmit(e) {
+    e.preventDefault();
+    if (!editingVaccinationReport) return;
+    
+    const formData = {
+      id: editingVaccinationReport.id,
+      name: document.getElementById('editVaccinationReportName').value,
+      employeeId: document.getElementById('editVaccinationReportEmployeeId').value,
+      department: document.getElementById('editVaccinationReportDepartment').value,
+      designation: document.getElementById('editVaccinationReportDesignation').value,
+      vaccineName: document.getElementById('editVaccinationReportVaccineName').value,
+      dose: document.getElementById('editVaccinationReportDose').value
+    };
+    
+    const index = vaccinationReportData.findIndex(item => item.id === editingVaccinationReport.id);
+    if (index !== -1) {
+      vaccinationReportData[index] = formData;
+      saveVaccinationReportData(vaccinationReportData);
+      renderVaccinationReportTable();
+      showNotification('Vaccination report updated successfully!', 'success');
+    }
+    
+    closeAllModals();
+}
+
+// =================== UPDATED TABLE RENDERING FUNCTIONS ===================
+function renderVisitorTable() {
+    const searchQuery = document.getElementById("searchVisitorInput").value.toLowerCase();
+    const filteredData = visitorData.filter(item => {
+      const searchString = Object.values(item).join(" ").toLowerCase();
+      return searchString.includes(searchQuery);
+    });
+
+    const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+    if (currentVisitorPage > totalPages) currentVisitorPage = totalPages || 1;
+
+    const visitorBody = document.getElementById("visitorBody");
+    visitorBody.innerHTML = "";
+
+    const start = (currentVisitorPage - 1) * rowsPerPage;
+    const end = start + rowsPerPage;
+    const currentPageData = filteredData.slice(start, end);
+
+    currentPageData.forEach(item => {
+      const tr = document.createElement("tr");
+      tr.className = "border-b border-gray-200";
+      if (item === lastVisitor) {
+        tr.classList.add("bg-blue-100");
+      }
+      
+      const statusClass = item.status === 'Active' ? 'status-delivered' : 'status-cancelled';
+      
+      tr.innerHTML = `
+        <td class="py-3 px-4 text-center">${item.id}</td>
+        <td class="py-3 px-4 text-center">${item.purpose}</td>
+        <td class="py-3 px-4 text-center">${item.name}</td>
+        <td class="py-3 px-4 text-center">${item.phone}</td>
+        <td class="py-3 px-4 text-center">${item.date}</td>
+        <td class="py-3 px-4 text-center">
+          <span class="status-badge ${statusClass}">${item.status}</span>
+        </td>
+        <td class="py-3 px-4 text-center">
+          <div class="action-buttons-container">
+            <button class="action-btn bg-blue-900 text-white view-visitor-btn" data-id="${item.id}"><i class="fas fa-eye"></i></button>
+            <button class="action-btn bg-blue-500 text-white edit-visitor-btn" data-id="${item.id}"><i class="fas fa-pencil-alt"></i></button>
+            <button class="action-btn btn btn-danger text-white delete-visitor-btn" data-id="${item.id}"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>`;
+      visitorBody.appendChild(tr);
+    });
+
+    renderPagination("visitor", totalPages, currentVisitorPage, renderVisitorTable);
+    setupTableButtonListeners();
+}
+
+function renderParcelTable() {
+    const searchQuery = document.getElementById("searchParcelInput").value.toLowerCase();
+    const filteredData = parcelData.filter(item => {
+      const searchString = Object.values(item).join(" ").toLowerCase();
+      return searchString.includes(searchQuery);
+    });
+
+    const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+    if (currentParcelPage > totalPages) currentParcelPage = totalPages || 1;
+
+    const parcelBody = document.getElementById("parcelBody");
+    parcelBody.innerHTML = "";
+
+    const start = (currentParcelPage - 1) * rowsPerPage;
+    const end = start + rowsPerPage;
+    const currentPageData = filteredData.slice(start, end);
+
+    currentPageData.forEach(item => {
+      const tr = document.createElement("tr");
+      tr.className = "border-b border-gray-200";
+      tr.innerHTML = `
+        <td class="py-3 px-4 text-center">${item.id}</td>
+        <td class="py-3 px-4 text-center">${item.title}</td>
+        <td class="py-3 px-4 text-center">${item.category}</td>
+        <td class="py-3 px-4 text-center">${item.type}</td>
+        <td class="py-3 px-4 text-center">${item.sender}</td>
+        <td class="py-3 px-4 text-center">${item.contact}</td>
+        <td class="py-3 px-4 text-center">${item.date}</td>
+        <td class="py-3 px-4 text-center">
+          <span class="status-badge ${getStatusClass(item.status)}">${item.status}</span>
+        </td>
+        <td class="py-3 px-4 text-center">
+          <div class="action-buttons-container">
+            <button class="action-btn bg-blue-900 text-white view-parcel-btn" data-id="${item.id}"><i class="fas fa-eye"></i></button>
+            <button class="action-btn bg-blue-500 text-white edit-parcel-btn" data-id="${item.id}"><i class="fas fa-pencil-alt"></i></button>
+            <button class="action-btn btn btn-danger text-white delete-parcel-btn" data-id="${item.id}"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>`;
+      parcelBody.appendChild(tr);
+    });
+
+    renderPagination("parcel", totalPages, currentParcelPage, renderParcelTable);
+    setupTableButtonListeners();
+}
+
+function renderGrievanceTable() {
+    const searchQuery = document.getElementById("searchGrievanceInput").value.toLowerCase();
+    const filteredData = grievanceData.filter(item => {
+      const searchString = Object.values(item).join(" ").toLowerCase();
+      return searchString.includes(searchQuery);
+    });
+
+    const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+    if (currentGrievancePage > totalPages) currentGrievancePage = totalPages || 1;
+
+    const grievanceBody = document.getElementById("grievanceBody");
+    grievanceBody.innerHTML = "";
+
+    const start = (currentGrievancePage - 1) * rowsPerPage;
+    const end = start + rowsPerPage;
+    const currentPageData = filteredData.slice(start, end);
+
+    currentPageData.forEach(item => {
+      const tr = document.createElement("tr");
+      tr.className = "border-b border-gray-200";
+      tr.innerHTML = `
+        <td class="py-3 px-4 text-center">${item.id}</td>
+        <td class="py-3 px-4 text-center">${item.title}</td>
+        <td class="py-3 px-4 text-center">${item.category}</td>
+        <td class="py-3 px-4 text-center">${item.type}</td>
+        <td class="py-3 px-4 text-center">${item.raisedBy} (${item.contact})</td>
+        <td class="py-3 px-4 text-center">${item.date}</td>
+        <td class="py-3 px-4 text-center">
+          <span class="status-badge ${getStatusClass(item.status)}">${item.status}</span>
+        </td>
+        <td class="py-3 px-4 text-center">
+          <div class="action-buttons-container">
+            <button class="action-btn bg-blue-900 text-white view-grievance-btn" data-id="${item.id}"><i class="fas fa-eye"></i></button>
+            <button class="action-btn bg-blue-500 text-white edit-grievance-btn" data-id="${item.id}"><i class="fas fa-pencil-alt"></i></button>
+            <button class="action-btn btn btn-danger text-white delete-grievance-btn" data-id="${item.id}"><i class="fas fa-trash"></i></button>
+          </div>
+        </td>`;
+      grievanceBody.appendChild(tr);
+    });
+
+    renderPagination("grievance", totalPages, currentGrievancePage, renderGrievanceTable);
+    setupTableButtonListeners();
+}
+
+// =================== FIXED HEALTH REPORTS TABLE RENDERING ===================
+function renderHealthReportTable() {
+    const activeTab = document.querySelector('#health-reports-page .status-tab.active');
+    const activeStatus = activeTab ? activeTab.getAttribute('data-status') : 'appointment';
+    
+    let searchQuery = '';
+    let tableBody, noRecords;
+    
+    if (activeStatus === 'appointment') {
+        searchQuery = document.getElementById("searchHealthReportInput")?.value.toLowerCase() || '';
+        tableBody = document.getElementById("healthReportBody");
+        noRecords = document.getElementById("healthReportNoRecords");
+    } else if (activeStatus === 'scheduled') {
+        searchQuery = document.getElementById("searchHealthScheduledInput")?.value.toLowerCase() || '';
+        tableBody = document.getElementById("healthScheduledBody");
+        noRecords = document.getElementById("healthScheduledNoRecords");
+    } else if (activeStatus === 'completed') {
+        searchQuery = document.getElementById("searchHealthCompletedInput")?.value.toLowerCase() || '';
+        tableBody = document.getElementById("healthCompletedBody");
+        noRecords = document.getElementById("healthCompletedNoRecords");
+    }
+    
+    if (!tableBody) return;
+    
+    // Filter data based on status and search query
+    const filteredData = healthReportData.filter(item => {
+        const searchString = Object.values(item).join(" ").toLowerCase();
+        const matchesSearch = searchString.includes(searchQuery);
+        const matchesStatus = item.status.toLowerCase() === activeStatus.toLowerCase();
+        return matchesSearch && matchesStatus;
+    });
+
+    const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+    if (currentHealthReportPage > totalPages) currentHealthReportPage = totalPages || 1;
+
+    tableBody.innerHTML = "";
+
+    // Show/hide no records message
+    if (noRecords) {
+        if (filteredData.length === 0) {
+            noRecords.classList.remove("hidden");
+        } else {
+            noRecords.classList.add("hidden");
+        }
+    }
+
+    const start = (currentHealthReportPage - 1) * rowsPerPage;
+    const end = start + rowsPerPage;
+    const currentPageData = filteredData.slice(start, end);
+
+    currentPageData.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.className = "border-b border-gray-200";
+        
+        let rowContent = `
+            <td class="py-3 px-4 text-center">${item.id}</td>
+            <td class="py-3 px-4 text-center">${item.name}</td>
+            <td class="py-3 px-4 text-center">${item.employeeId}</td>
+            <td class="py-3 px-4 text-center">${item.department} / ${item.designation}</td>`;
+        
+        // Show appropriate date based on tab
+        if (activeStatus === 'appointment') {
+            rowContent += `<td class="py-3 px-4 text-center">${item.lastCheckupDate}</td>`;
+        } else {
+            rowContent += `<td class="py-3 px-4 text-center">${item.appointmentDate}</td>`;
+        }
+        
+        rowContent += `
+            <td class="py-3 px-4 text-center">
+                <div class="action-buttons-container">
+                    <button class="action-btn bg-blue-900 text-white view-health-report-btn" data-id="${item.id}"><i class="fas fa-eye"></i></button>
+                    <button class="action-btn bg-blue-500 text-white edit-health-report-btn" data-id="${item.id}"><i class="fas fa-pencil-alt"></i></button>
+                    <button class="action-btn btn btn-danger text-white delete-health-report-btn" data-id="${item.id}"><i class="fas fa-trash"></i></button>
+                </div>
+            </td>`;
+        
+        tr.innerHTML = rowContent;
+        tableBody.appendChild(tr);
+    });
+
+    renderHealthReportPagination(totalPages, currentHealthReportPage);
+    setupTableButtonListeners();
+}
+
+// =================== UPDATED VACCINATION REPORTS TABLE RENDERING - NO STATUS ===================
+// =================== UPDATED VACCINATION REPORTS TABLE RENDERING - NO ACTIONS IN COMPLETED TAB ===================
+function renderVaccinationReportTable() {
+    const activeTab = document.querySelector('#vaccination-reports-page .status-tab.active');
+    const activeStatus = activeTab ? activeTab.getAttribute('data-status') : 'vaccines-dept';
+    
+    let searchQuery = '';
+    let tableBody, noRecords;
+    
+    if (activeStatus === 'vaccines-dept') {
+        searchQuery = document.getElementById("searchVaccinationReportInput").value.toLowerCase();
+        tableBody = document.getElementById("vaccinationReportBody");
+        noRecords = document.getElementById("vaccinationReportNoRecords");
+    } else if (activeStatus === 'scheduled') {
+        searchQuery = document.getElementById("searchVaccinationScheduledInput").value.toLowerCase();
+        tableBody = document.getElementById("vaccinationScheduledBody");
+        noRecords = document.getElementById("vaccinationScheduledNoRecords");
+    } else if (activeStatus === 'completed') {
+        searchQuery = document.getElementById("searchVaccinationCompletedInput").value.toLowerCase();
+        tableBody = document.getElementById("vaccinationCompletedBody");
+        noRecords = document.getElementById("vaccinationCompletedNoRecords");
+    }
+    
+    if (!tableBody) return;
+    
+    // Filter data based on status and search query
+    const filteredData = vaccinationReportData.filter(item => {
+        const searchString = Object.values(item).join(" ").toLowerCase();
+        const matchesSearch = searchString.includes(searchQuery);
+        
+        let matchesStatus = false;
+        if (activeStatus === 'vaccines-dept') {
+            // No scheduled date and no vaccinated date
+            matchesStatus = !item.scheduledDate && !item.vaccinatedDate;
+        } else if (activeStatus === 'scheduled') {
+            // Has scheduled date but no vaccinated date
+            matchesStatus = item.scheduledDate && !item.vaccinatedDate;
+        } else if (activeStatus === 'completed') {
+            // Has vaccinated date
+            matchesStatus = item.vaccinatedDate;
+        }
+        
+        return matchesSearch && matchesStatus;
+    });
+
+    const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+    if (currentVaccinationReportPage > totalPages) currentVaccinationReportPage = totalPages || 1;
+
+    tableBody.innerHTML = "";
+
+    // Show/hide no records message
+    if (noRecords) {
+        if (filteredData.length === 0) {
+            noRecords.classList.remove("hidden");
+        } else {
+            noRecords.classList.add("hidden");
+        }
+    }
+
+    const start = (currentVaccinationReportPage - 1) * rowsPerPage;
+    const end = start + rowsPerPage;
+    const currentPageData = filteredData.slice(start, end);
+
+    currentPageData.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.className = "border-b border-gray-200";
+        
+        let rowContent = `
+            <td class="py-3 px-4 text-center">${item.id}</td>
+            <td class="py-3 px-4 text-center">${item.name}</td>
+            <td class="py-3 px-4 text-center">${item.employeeId}</td>
+            <td class="py-3 px-4 text-center">${item.department} / ${item.designation}</td>
+            <td class="py-3 px-4 text-center">${item.vaccineName}</td>
+            <td class="py-3 px-4 text-center">${item.dose}</td>`;
+        
+        if (activeStatus === 'scheduled') {
+            rowContent += `
+                <td class="py-3 px-4 text-center">${item.scheduledDate}</td>
+                <td class="py-3 px-4 text-center">
+                    <div class="action-buttons-container">
+                        <button class="action-btn bg-blue-900 text-white view-vaccination-report-btn" data-id="${item.id}"><i class="fas fa-eye"></i></button>
+                        <button class="action-btn bg-blue-500 text-white edit-vaccination-report-btn" data-id="${item.id}"><i class="fas fa-pencil-alt"></i></button>
+                        <button class="action-btn btn btn-danger text-white delete-vaccination-report-btn" data-id="${item.id}"><i class="fas fa-trash"></i></button>
+                    </div>
+                </td>`;
+        } else if (activeStatus === 'completed') {
+            // NO ACTION BUTTONS FOR COMPLETED TAB
+            rowContent += `
+                <td class="py-3 px-4 text-center">${item.scheduledDate}</td>
+                <td class="py-3 px-4 text-center">${item.vaccinatedDate}</td>`;
+        } else {
+            rowContent += `
+                <td class="py-3 px-4 text-center">
+                    <div class="action-buttons-container">
+                        <button class="action-btn bg-blue-900 text-white view-vaccination-report-btn" data-id="${item.id}"><i class="fas fa-eye"></i></button>
+                        <button class="action-btn bg-blue-500 text-white edit-vaccination-report-btn" data-id="${item.id}"><i class="fas fa-pencil-alt"></i></button>
+                        <button class="action-btn btn btn-danger text-white delete-vaccination-report-btn" data-id="${item.id}"><i class="fas fa-trash"></i></button>
+                    </div>
+                </td>`;
+        }
+        
+        tr.innerHTML = rowContent;
+        tableBody.appendChild(tr);
+    });
+
+    renderVaccinationReportPagination(totalPages, currentVaccinationReportPage);
+    setupTableButtonListeners();
+}
+
+// =================== PAGINATION ===================
+function setupPaginationListeners() {
+    document.getElementById("prevVisitorPage").onclick = () => { 
+      if(currentVisitorPage > 1) { 
+        currentVisitorPage--; 
+        renderVisitorTable(); 
+      } 
+    };
+    
+    document.getElementById("nextVisitorPage").onclick = () => {
+      const searchQuery = document.getElementById("searchVisitorInput").value.toLowerCase();
+      const filteredData = visitorData.filter(item => {
+        const searchString = Object.values(item).join(" ").toLowerCase();
+        return searchString.includes(searchQuery);
+      });
+      const totalPages = Math.ceil(filteredData.length / rowsPerPage);
+      
+      if(currentVisitorPage < totalPages) { 
+        currentVisitorPage++; 
+        renderVisitorTable(); 
+      }
+    };
+
+    // Similar setup for other pagination buttons...
+}
+
+function renderPagination(type, totalPages, currentPage, renderFunction) {
+    const pageNumbers = document.getElementById(`${type}PageNumbers`);
+    if (!pageNumbers) return;
+    
+    pageNumbers.innerHTML = "";
+    for(let i = 1; i <= totalPages; i++) {
+      const btn = document.createElement("button");
+      btn.innerText = i;
+      btn.className = `px-3 py-1 rounded ${i === currentPage ? 'bg-blue-900 text-white' : 'bg-gray-300 hover:bg-gray-400'}`;
+      btn.onclick = () => { 
+        if (currentPage !== i) {
+          if (type === "visitor") currentVisitorPage = i;
+          else if (type === "parcel") currentParcelPage = i;
+          else if (type === "grievance") currentGrievancePage = i;
+          else if (type === "healthReport") currentHealthReportPage = i;
+          else if (type === "vaccinationReport") currentVaccinationReportPage = i;
+          renderFunction(); 
+        }
+      };
+      pageNumbers.appendChild(btn);
+    }
+
+    const prevBtn = document.getElementById(`prev${type.charAt(0).toUpperCase() + type.slice(1)}Page`);
+    const nextBtn = document.getElementById(`next${type.charAt(0).toUpperCase() + type.slice(1)}Page`);
+    
+    if (prevBtn) prevBtn.disabled = currentPage === 1;
+    if (nextBtn) nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+}
+
+// =================== PAGINATION FUNCTIONS - FIXED ===================
+function renderHealthReportPagination(totalPages, currentPage) {
+    const pageNumbers = document.getElementById("healthReportPageNumbers");
+    if (!pageNumbers) return;
+    
+    pageNumbers.innerHTML = "";
+    for(let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement("button");
+        btn.innerText = i;
+        btn.className = `px-3 py-1 rounded ${i === currentPage ? 'bg-blue-900 text-white' : 'bg-gray-300 hover:bg-gray-400'}`;
+        btn.onclick = () => { 
+            if (currentHealthReportPage !== i) {
+                currentHealthReportPage = i;
+                renderHealthReportTable(); 
+            }
+        };
+        pageNumbers.appendChild(btn);
+    }
+
+    const prevBtn = document.getElementById("prevHealthReportPage");
+    const nextBtn = document.getElementById("nextHealthReportPage");
+    
+    if (prevBtn) prevBtn.disabled = currentPage === 1;
+    if (nextBtn) nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+}
+
+function renderVaccinationReportPagination(totalPages, currentPage) {
+    const pageNumbers = document.getElementById("vaccinationReportPageNumbers");
+    if (!pageNumbers) return;
+    
+    pageNumbers.innerHTML = "";
+    for(let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement("button");
+        btn.innerText = i;
+        btn.className = `px-3 py-1 rounded ${i === currentPage ? 'bg-blue-900 text-white' : 'bg-gray-300 hover:bg-gray-400'}`;
+        btn.onclick = () => { 
+            if (currentVaccinationReportPage !== i) {
+                currentVaccinationReportPage = i;
+                renderVaccinationReportTable(); 
+            }
+        };
+        pageNumbers.appendChild(btn);
+    }
+
+    const prevBtn = document.getElementById("prevVaccinationReportPage");
+    const nextBtn = document.getElementById("nextVaccinationReportPage");
+    
+    if (prevBtn) prevBtn.disabled = currentPage === 1;
+    if (nextBtn) nextBtn.disabled = currentPage === totalPages || totalPages === 0;
+}
+
+// =================== SEARCH FUNCTIONALITY - FIXED ===================
+function setupSearchListeners() {
+    // Visitor search
+    document.getElementById("searchVisitorInput").addEventListener("input", () => {
+        currentVisitorPage = 1;
+        renderVisitorTable();
+    });
+
+    // Parcel search
+    document.getElementById("searchParcelInput").addEventListener("input", () => {
+        currentParcelPage = 1;
+        renderParcelTable();
+    });
+
+    // Grievance search
+    document.getElementById("searchGrievanceInput").addEventListener("input", () => {
+        currentGrievancePage = 1;
+        renderGrievanceTable();
+    });
+
+    // Health reports search
+    document.getElementById("searchHealthReportInput").addEventListener("input", () => {
+        currentHealthReportPage = 1;
+        renderHealthReportTable();
+    });
+
+    document.getElementById("searchHealthScheduledInput").addEventListener("input", () => {
+        currentHealthReportPage = 1;
+        renderHealthReportTable();
+    });
+
+    document.getElementById("searchHealthCompletedInput").addEventListener("input", () => {
+        currentHealthReportPage = 1;
+        renderHealthReportTable();
+    });
+
+    // Vaccination reports search
+    document.getElementById("searchVaccinationReportInput").addEventListener("input", () => {
+        currentVaccinationReportPage = 1;
+        renderVaccinationReportTable();
+    });
+
+    document.getElementById("searchVaccinationScheduledInput").addEventListener("input", () => {
+        currentVaccinationReportPage = 1;
+        renderVaccinationReportTable();
+    });
+
+    document.getElementById("searchVaccinationCompletedInput").addEventListener("input", () => {
+        currentVaccinationReportPage = 1;
+        renderVaccinationReportTable();
+    });
+}
+
+function handleGlobalSearch(e) {
+    const q = e.target.value.trim().toLowerCase();
+    
+    const visitorPage = document.getElementById('visitor-page');
+    const parcelPage = document.getElementById('parcel-page');
+    const grievancePage = document.getElementById('grievance-page');
+    const healthReportsPage = document.getElementById('health-reports-page');
+    const vaccinationReportsPage = document.getElementById('vaccination-reports-page');
+    
+    if (visitorPage && !visitorPage.classList.contains('hidden')) {
+      document.getElementById('searchVisitorInput').value = q;
+      currentVisitorPage = 1;
+      renderVisitorTable();
+    } 
+    else if (parcelPage && !parcelPage.classList.contains('hidden')) {
+      document.getElementById('searchParcelInput').value = q;
+      currentParcelPage = 1;
+      renderParcelTable();
+    } 
+    else if (grievancePage && !grievancePage.classList.contains('hidden')) {
+      document.getElementById('searchGrievanceInput').value = q;
+      currentGrievancePage = 1;
+      renderGrievanceTable();
+    } 
+    else if (healthReportsPage && !healthReportsPage.classList.contains('hidden')) {
+      // Set search query for ALL health report search inputs
+      const healthSearchInputs = [
+        'searchHealthReportInput',
+        'searchHealthScheduledInput', 
+        'searchHealthCompletedInput'
+      ];
+      
+      healthSearchInputs.forEach(inputId => {
+        const input = document.getElementById(inputId);
+        if (input) input.value = q;
+      });
+      
+      currentHealthReportPage = 1;
+      renderHealthReportTable();
+    }
+    else if (vaccinationReportsPage && !vaccinationReportsPage.classList.contains('hidden')) {
+      // Set search query for ALL vaccination report search inputs
+      const vaccinationSearchInputs = [
+        'searchVaccinationReportInput',
+        'searchVaccinationScheduledInput',
+        'searchVaccinationCompletedInput'
+      ];
+      
+      vaccinationSearchInputs.forEach(inputId => {
+        const input = document.getElementById(inputId);
+        if (input) input.value = q;
+      });
+      
+      currentVaccinationReportPage = 1;
+      renderVaccinationReportTable();
+    }
+}
+
+// =================== TABLE BUTTON HANDLERS - FIXED FOR ALL TABLES ===================
+function setupTableButtonListeners() {
+    // Visitor table buttons
+    document.getElementById("visitorBody").addEventListener("click", e => {
+      handleTableButtonClick(e, "visitor", visitorData);
+    });
+
+    // Parcel table buttons
+    document.getElementById("parcelBody").addEventListener("click", e => {
+      handleTableButtonClick(e, "parcel", parcelData);
+    });
+
+    // Grievance table buttons
+    document.getElementById("grievanceBody").addEventListener("click", e => {
+      handleTableButtonClick(e, "grievance", grievanceData);
+    });
+
+    // Health report table buttons - ALL TABS
+    document.getElementById("healthReportBody").addEventListener("click", e => {
+      handleTableButtonClick(e, "health report", healthReportData);
+    });
+    
+    document.getElementById("healthScheduledBody").addEventListener("click", e => {
+      handleTableButtonClick(e, "health report", healthReportData);
+    });
+    
+    document.getElementById("healthCompletedBody").addEventListener("click", e => {
+      handleTableButtonClick(e, "health report", healthReportData);
+    });
+
+    // Vaccination report table buttons - ALL TABS
+    document.getElementById("vaccinationReportBody").addEventListener("click", e => {
+      handleTableButtonClick(e, "vaccination report", vaccinationReportData);
+    });
+    
+    document.getElementById("vaccinationScheduledBody").addEventListener("click", e => {
+      handleTableButtonClick(e, "vaccination report", vaccinationReportData);
+    });
+    
+    document.getElementById("vaccinationCompletedBody").addEventListener("click", e => {
+      handleTableButtonClick(e, "vaccination report", vaccinationReportData);
+    });
+}
+
+function handleTableButtonClick(e, type, data) {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+
+    const id = parseInt(btn.getAttribute("data-id"));
+    const item = data.find(item => item.id === id);
+
+    if (!item) return;
+
+    if (btn.classList.contains("delete-visitor-btn") || 
+        btn.classList.contains("delete-parcel-btn") || 
+        btn.classList.contains("delete-grievance-btn") ||
+        btn.classList.contains("delete-health-report-btn") ||
+        btn.classList.contains("delete-vaccination-report-btn")) {
+      openDeleteModal(type, item.id, item.name || item.title);
+    }
+
+    if (btn.classList.contains("edit-visitor-btn")) {
+      editingVisitor = item;
+      document.getElementById("modalPurpose").value = item.purpose;
+      document.getElementById("modalName").value = item.name;
+      document.getElementById("modalPhone").value = item.phone;
+      document.getElementById("modalIdNumber").value = item.idNumber;
+      document.getElementById("modalVisitorCount").value = item.visitorCount;
+      document.getElementById("new-visitor-modal").classList.remove("hidden");
+    }
+
+    if (btn.classList.contains("edit-parcel-btn")) {
+      editingParcel = item;
+      document.getElementById("modalParcelTitle").value = item.title;
+      document.getElementById("modalParcelCategory").value = item.category;
+      document.getElementById("modalParcelType").value = item.type;
+      document.getElementById("modalSenderReceiver").value = item.sender;
+      document.getElementById("modalParcelPhone").value = item.contact;
+      document.getElementById("modalParcelDate").value = item.date;
+      document.getElementById("modalParcelStatus").value = item.status;
+      document.getElementById("new-percel-modal").classList.remove("hidden");
+    }
+
+    if (btn.classList.contains("edit-grievance-btn")) {
+      editingGrievance = item;
+      document.getElementById("modalGrievanceTitle").value = item.title;
+      document.getElementById("modalGrievanceCategory").value = item.category;
+      document.getElementById("modalGrievanceType").value = item.type;
+      document.getElementById("modalRaisedBy").value = item.raisedBy;
+      document.getElementById("modalGrievanceContact").value = item.contact;
+      document.getElementById("modalGrievanceDate").value = item.date;
+      document.getElementById("modalGrievanceStatus").value = item.status;
+      document.getElementById("modalGrievanceDescription").value = item.description;
+      document.getElementById("new-grievance-modal").classList.remove("hidden");
+    }
+
+    if (btn.classList.contains("edit-health-report-btn")) {
+      editingHealthReport = item;
+      document.getElementById("editHealthReportName").value = item.name;
+      document.getElementById("editHealthReportEmployeeId").value = item.employeeId;
+      document.getElementById("editHealthReportDepartment").value = item.department;
+      document.getElementById("editHealthReportDesignation").value = item.designation;
+      document.getElementById("editHealthReportLastCheckupDate").value = item.lastCheckupDate;
+      document.getElementById("edit-health-report-modal").classList.remove("hidden");
+    }
+
+    if (btn.classList.contains("edit-vaccination-report-btn")) {
+      editingVaccinationReport = item;
+      document.getElementById("editVaccinationReportName").value = item.name;
+      document.getElementById("editVaccinationReportEmployeeId").value = item.employeeId;
+      document.getElementById("editVaccinationReportDepartment").value = item.department;
+      document.getElementById("editVaccinationReportDesignation").value = item.designation;
+      document.getElementById("editVaccinationReportVaccineName").value = item.vaccineName;
+      document.getElementById("editVaccinationReportDose").value = item.dose;
+      document.getElementById("edit-vaccination-report-modal").classList.remove("hidden");
+    }
+
+    if (btn.classList.contains("view-visitor-btn") || 
+        btn.classList.contains("view-parcel-btn") || 
+        btn.classList.contains("view-grievance-btn") ||
+        btn.classList.contains("view-health-report-btn") ||
+        btn.classList.contains("view-vaccination-report-btn")) {
+      openViewModal(type, item);
+    }
+}
+
+// =================== EXPORT/IMPORT FUNCTIONALITY ===================
+function exportVisitorData() {
+    const dataStr = JSON.stringify(visitorData, null, 2);
+    const dataBlob = new Blob([dataStr], {type: 'application/json'});
+    
+    const url = URL.createObjectURL(dataBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'visitor_data.json';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    
+    showNotification('Visitor data exported successfully!', 'success');
+}
+
+function exportParcelData() {
+    const dataStr = JSON.stringify(parcelData, null, 2);
+    const dataBlob = new Blob([dataStr], {type: 'application/json'});
+    
+    const url = URL.createObjectURL(dataBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'parcel_data.json';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    
+    showNotification('Parcel data exported successfully!', 'success');
+}
+
+function exportGrievanceData() {
+    const dataStr = JSON.stringify(grievanceData, null, 2);
+    const dataBlob = new Blob([dataStr], {type: 'application/json'});
+    
+    const url = URL.createObjectURL(dataBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'grievance_data.json';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    
+    showNotification('Grievance data exported successfully!', 'success');
+}
+
+function handleVisitorImport(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const importedData = JSON.parse(e.target.result);
+        if (Array.isArray(importedData)) {
+          visitorData = importedData;
+          saveVisitorData(visitorData);
+          renderVisitorTable();
+          showNotification('Visitor data imported successfully!', 'success');
+        } else {
+          showNotification('Invalid file format!', 'error');
+        }
+      } catch (error) {
+        showNotification('Error importing file!', 'error');
+        console.error('Import error:', error);
+      }
+    };
+    reader.readAsText(file);
+    
+    // Reset file input
+    event.target.value = '';
+}
+
+function handleParcelImport(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const importedData = JSON.parse(e.target.result);
+        if (Array.isArray(importedData)) {
+          parcelData = importedData;
+          saveParcelData(parcelData);
+          renderParcelTable();
+          showNotification('Parcel data imported successfully!', 'success');
+        } else {
+          showNotification('Invalid file format!', 'error');
+        }
+      } catch (error) {
+        showNotification('Error importing file!', 'error');
+        console.error('Import error:', error);
+      }
+    };
+    reader.readAsText(file);
+    
+    // Reset file input
+    event.target.value = '';
+}
+
+function handleGrievanceImport(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const importedData = JSON.parse(e.target.result);
+        if (Array.isArray(importedData)) {
+          grievanceData = importedData;
+          saveGrievanceData(grievanceData);
+          renderGrievanceTable();
+          showNotification('Grievance data imported successfully!', 'success');
+        } else {
+          showNotification('Invalid file format!', 'error');
+        }
+      } catch (error) {
+        showNotification('Error importing file!', 'error');
+        console.error('Import error:', error);
+      }
+    };
+    reader.readAsText(file);
+    
+    // Reset file input
+    event.target.value = '';
+}
+
+// =================== MODAL FUNCTIONS ===================
+function setupModalCloseListeners() {
+    const closeButtons = [
+      'close-visitor-modal-btn',
+      'close-parcel-modal-btn',
+      'close-grievance-modal-btn',
+      'close-delete-modal',
+      'cancel-delete-btn',
+      'cancelVisitorModal',
+      'cancelParcelModal',
+      'cancelGrievanceModal',
+      'close-edit-health-report-modal-btn',
+      'cancelEditHealthReportModal',
+      'close-edit-vaccination-report-modal-btn',
+      'cancelEditVaccinationReportModal'
+    ];
+    
+    closeButtons.forEach(btnId => {
+      const btn = document.getElementById(btnId);
+      if (btn) {
+        btn.addEventListener('click', closeAllModals);
+      }
+    });
+
+    // Close modals when clicking outside
+    document.addEventListener('click', function(e) {
+      if (e.target.classList.contains('fixed') && e.target.id.includes('modal')) {
+        closeAllModals();
+      }
+    });
+
+    // Close with Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeAllModals();
+      }
+    });
+}
+
+function closeAllModals() {
+    const modals = [
+      'view-visitor-modal',
+      'view-parcel-modal', 
+      'view-grievance-modal',
+      'delete-confirm-modal',
+      'new-visitor-modal',
+      'new-percel-modal',
+      'new-grievance-modal',
+      'visitor-info-popup',
+      'edit-health-report-modal',
+      'edit-vaccination-report-modal'
+    ];
+    
+    modals.forEach(modalId => {
+      const modal = document.getElementById(modalId);
+      if (modal) modal.classList.add('hidden');
+    });
+    
+    // Reset form data
+    const forms = ['visitorForm', 'parcelForm', 'grievanceForm', 'editHealthReportForm', 'editVaccinationReportForm'];
+    forms.forEach(formId => {
+      const form = document.getElementById(formId);
+      if (form) form.reset();
+    });
+    
+    // Reset editing variables
+    editingVisitor = null;
+    editingParcel = null;
+    editingGrievance = null;
+    editingHealthReport = null;
+    editingVaccinationReport = null;
+    
+    // Clear delete item
+    itemToDelete = null;
+}
+
+function openViewModal(type, item) {
+    let modal, content;
+    
+    if (type === 'visitor') {
+      modal = document.getElementById('view-visitor-modal');
+      content = document.getElementById('visitor-details-content');
+      
+      content.innerHTML = `
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Purpose of Visit</td>
+          <td class="py-3 px-4 border-b">${item.purpose}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Visitor Name</td>
+          <td class="py-3 px-4 border-b">${item.name}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Phone Number</td>
+          <td class="py-3 px-4 border-b">${item.phone}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">ID Number</td>
+          <td class="py-3 px-4 border-b">${item.idNumber}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Visitor Count</td>
+          <td class="py-3 px-4 border-b">${item.visitorCount}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Date</td>
+          <td class="py-3 px-4 border-b">${item.date}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Status</td>
+          <td class="py-3 px-4 border-b">
+            <span class="px-3 py-1 rounded-full text-sm font-medium ${item.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+              ${item.status}
+            </span>
+          </td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50">ID Attachment</td>
+          <td class="py-3 px-4">${item.idAttachment}</td>
+        </tr>
+      `;
+      
+    } else if (type === 'parcel') {
+      modal = document.getElementById('view-parcel-modal');
+      content = document.getElementById('parcel-details-content');
+      
+      content.innerHTML = `
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Parcel Title</td>
+          <td class="py-3 px-4 border-b">${item.title}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Category</td>
+          <td class="py-3 px-4 border-b">${item.category}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Type</td>
+          <td class="py-3 px-4 border-b">${item.type}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Sender/Receiver</td>
+          <td class="py-3 px-4 border-b">${item.sender}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Contact</td>
+          <td class="py-3 px-4 border-b">${item.contact}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Date</td>
+          <td class="py-3 px-4 border-b">${item.date}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50">Status</td>
+          <td class="py-3 px-4">
+            <span class="px-3 py-1 rounded-full text-sm font-medium ${getStatusClass(item.status).includes('green') ? 'bg-green-100 text-green-800' : getStatusClass(item.status).includes('red') ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}">
+              ${item.status}
+            </span>
+          </td>
+        </tr>
+      `;
+      
+    } else if (type === 'grievance') {
+      modal = document.getElementById('view-grievance-modal');
+      content = document.getElementById('grievance-details-content');
+      
+      content.innerHTML = `
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Grievance Title</td>
+          <td class="py-3 px-4 border-b">${item.title}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Category</td>
+          <td class="py-3 px-4 border-b">${item.category}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Type</td>
+          <td class="py-3 px-4 border-b">${item.type}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Raised By</td>
+          <td class="py-3 px-4 border-b">${item.raisedBy}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Contact</td>
+          <td class="py-3 px-4 border-b">${item.contact}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Date</td>
+          <td class="py-3 px-4 border-b">${item.date}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Status</td>
+          <td class="py-3 px-4 border-b">
+            <span class="px-3 py-1 rounded-full text-sm font-medium ${getStatusClass(item.status).includes('green') ? 'bg-green-100 text-green-800' : getStatusClass(item.status).includes('red') ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}">
+              ${item.status}
+            </span>
+          </td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50">Description</td>
+          <td class="py-3 px-4">${item.description || 'No description provided'}</td>
+        </tr>
+      `;
+    } else if (type === 'health report') {
+      modal = document.getElementById('view-visitor-modal');
+      content = document.getElementById('visitor-details-content');
+      
+      content.innerHTML = `
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Name</td>
+          <td class="py-3 px-4 border-b">${item.name}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Employee ID</td>
+          <td class="py-3 px-4 border-b">${item.employeeId}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Department</td>
+          <td class="py-3 px-4 border-b">${item.department}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Designation</td>
+          <td class="py-3 px-4 border-b">${item.designation}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50">Last Checkup Date</td>
+          <td class="py-3 px-4">${item.lastCheckupDate}</td>
+        </tr>
+      `;
+    } else if (type === 'vaccination report') {
+      modal = document.getElementById('view-visitor-modal');
+      content = document.getElementById('visitor-details-content');
+      
+      content.innerHTML = `
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Name</td>
+          <td class="py-3 px-4 border-b">${item.name}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Employee ID</td>
+          <td class="py-3 px-4 border-b">${item.employeeId}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Department</td>
+          <td class="py-3 px-4 border-b">${item.department}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Designation</td>
+          <td class="py-3 px-4 border-b">${item.designation}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50 border-b">Vaccine Name</td>
+          <td class="py-3 px-4 border-b">${item.vaccineName}</td>
+        </tr>
+        <tr>
+          <td class="py-3 px-4 font-semibold text-gray-700 bg-gray-50">Dose</td>
+          <td class="py-3 px-4">${item.dose}</td>
+        </tr>
+      `;
+    }
+    
+    if (modal && content) {
+      modal.classList.remove('hidden');
+    }
+}
+
+// =================== UPDATED DELETE MODAL FUNCTION ===================
+function openDeleteModal(type, id, name) {
+    const modal = document.getElementById('delete-confirm-modal');
+    const itemName = document.getElementById('delete-item-name');
+    const title = document.getElementById('delete-modal-title');
+    
+    title.textContent = `Delete ${type.charAt(0).toUpperCase() + type.slice(1)}`;
+    itemName.textContent = name;
+    
+    itemToDelete = { type, id };
+    
+    modal.classList.remove('hidden');
+}
+
+function handleDeleteConfirmation() {
+    if (itemToDelete) {
+      const { type, id } = itemToDelete;
+      
+      if (type === 'visitor') {
+        visitorData = visitorData.filter(item => item.id !== id);
+        saveVisitorData(visitorData);
+        renderVisitorTable();
+      } else if (type === 'parcel') {
+        parcelData = parcelData.filter(item => item.id !== id);
+        saveParcelData(parcelData);
+        renderParcelTable();
+      } else if (type === 'grievance') {
+        grievanceData = grievanceData.filter(item => item.id !== id);
+        saveGrievanceData(grievanceData);
+        renderGrievanceTable();
+      } else if (type === 'health report') {
+        healthReportData = healthReportData.filter(item => item.id !== id);
+        saveHealthReportData(healthReportData);
+        renderHealthReportTable();
+      } else if (type === 'vaccination report') {
+        vaccinationReportData = vaccinationReportData.filter(item => item.id !== id);
+        saveVaccinationReportData(vaccinationReportData);
+        renderVaccinationReportTable();
+      }
+      
+      showNotification(`${type.charAt(0).toUpperCase() + type.slice(1)} deleted successfully!`, 'success');
+    }
+    closeAllModals();
+}
+
+// =================== VISITOR INFO POPUP ===================
+function openVisitorInfoPopup() {
+    if (!lastVisitor) {
+      showNotification("No visitor information available.", "error");
+      return;
+    }
+
+    const content = document.getElementById('visitor-info-popup-content');
+    
+    content.innerHTML = `
+      <tr>
+        <td>Visitor ID</td>
+        <td>${lastVisitor.id}</td>
+      </tr>
+      <tr>
+        <td>Purpose of Visit</td>
+        <td>${lastVisitor.purpose}</td>
+      </tr>
+      <tr>
+        <td>Visitor Name</td>
+        <td>${lastVisitor.name}</td>
+      </tr>
+      <tr>
+        <td>Phone Number</td>
+        <td>${lastVisitor.phone}</td>
+      </tr>
+      <tr>
+        <td>ID Number</td>
+        <td>${lastVisitor.idNumber}</td>
+      </tr>
+      <tr>
+        <td>ID Attachment</td>
+        <td>${lastVisitor.idAttachment}</td>
+      </tr>
+      <tr>
+        <td>Number of Visitors</td>
+        <td>${lastVisitor.visitorCount}</td>
+      </tr>
+      <tr>
+        <td>Date</td>
+        <td>${lastVisitor.date}</td>
+      </tr>
+      <tr>
+        <td>Status</td>
+        <td>
+          <span class="px-3 py-1 rounded-full text-sm font-medium ${lastVisitor.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+            ${lastVisitor.status}
+          </span>
+        </td>
+      </tr>
+    `;
+    
+    document.getElementById('visitor-info-popup').classList.remove('hidden');
+}
+
+function closeVisitorInfoPopup() {
+    document.getElementById('visitor-info-popup').classList.add('hidden');
+}
+
+// =================== HELPER FUNCTIONS ===================
+function getStatusClass(status) {
+    if(status === "Delivered" || status === "Resolved" || status === "Closed" || status === "Completed") return "status-delivered";
+    if(status === "In Transit" || status === "In Progress" || status === "Scheduled") return "status-transit";
+    if(status === "Cancelled") return "status-cancelled";
+    if(status === "Pending" || status === "Open" || status === "Appointment") return "status-pending";
+    return "status-pending";
+}
+
+function getNextVisitorId() {
+    return visitorData.length > 0 ? Math.max(...visitorData.map(item => item.id)) + 1 : 1;
+}
+
+function getNextParcelId() {
+    return parcelData.length > 0 ? Math.max(...parcelData.map(item => item.id)) + 1 : 1;
+}
+
+function getNextGrievanceId() {
+    return grievanceData.length > 0 ? Math.max(...grievanceData.map(item => item.id)) + 1 : 1;
+}
+
+function getNextHealthReportId() {
+    return healthReportData.length > 0 ? Math.max(...healthReportData.map(item => item.id)) + 1 : 1;
+}
+
+function getNextVaccinationReportId() {
+    return vaccinationReportData.length > 0 ? Math.max(...vaccinationReportData.map(item => item.id)) + 1 : 1;
+}
+
+// =================== DATA STORAGE ===================
+function saveVisitorData(data) {
+    localStorage.setItem('visitorData', JSON.stringify(data));
+}
+
+function loadVisitorData() {
+    const data = localStorage.getItem('visitorData');
+    return data ? JSON.parse(data) : [];
+}
+  
+function saveParcelData(data) {
+    localStorage.setItem('parcelData', JSON.stringify(data));
+}
+
+function loadParcelData() {
+    const data = localStorage.getItem('parcelData');
+    return data ? JSON.parse(data) : [];
+}
+
+function saveGrievanceData(data) {
+    localStorage.setItem('grievanceData', JSON.stringify(data));
+}
+
+function loadGrievanceData() {
+    const data = localStorage.getItem('grievanceData');
+    return data ? JSON.parse(data) : [];
+}
+
+function saveHealthReportData(data) {
+    localStorage.setItem('healthReportData', JSON.stringify(data));
+}
+
+function loadHealthReportData() {
+    const data = localStorage.getItem('healthReportData');
+    return data ? JSON.parse(data) : [];
+}
+
+function saveVaccinationReportData(data) {
+    localStorage.setItem('vaccinationReportData', JSON.stringify(data));
+}
+
+function loadVaccinationReportData() {
+    const data = localStorage.getItem('vaccinationReportData');
+    return data ? JSON.parse(data) : [];
+}
+
+// =================== NOTIFICATION FUNCTION ===================
+function showNotification(message, type = 'info') {
+    const existingNotification = document.getElementById('custom-notification');
+    if (existingNotification) {
+      existingNotification.remove();
+    }
+    
+    const notification = document.createElement('div');
+    notification.id = 'custom-notification';
+    notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg text-white ${
+      type === 'success' ? 'bg-green-500' : 
+      type === 'error' ? 'bg-red-500' : 
+      'bg-blue-500'
+    }`;
+    notification.innerHTML = `
+      <div class="flex items-center justify-between">
+        <span>${message}</span>
+        <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+      if (notification.parentElement) {
+        notification.remove();
+      }
+    }, 3000);
+}
+
+// =================== LOGIN FUNCTION ===================
+function login() {
+    document.getElementById("login-page").classList.add("hidden");
+    document.getElementById("main-wrapper").classList.remove("hidden");
+    document.getElementById("dashboard-page").classList.remove("hidden");
+    showNotification("Login successful!", "success");
+}
+
+// =================== LOGOUT FUNCTION ===================
+function logout() {
+    document.getElementById("main-wrapper").classList.add("hidden");
+    document.getElementById("login-page").classList.remove("hidden");
+    document.getElementById("profileDropdown").classList.remove("show");
+    document.getElementById("loginForm").reset();
+}
+
+// =================== PROFILE DROPDOWN ===================
+function toggleProfileDropdown() {
+    document.getElementById("profileDropdown").classList.toggle("show");
+}
+
+window.onclick = function(event) {
+    if (!event.target.matches('.profile')) {
+      const dropdown = document.getElementById("profileDropdown");
+      if (dropdown.classList.contains('show')) {
+        dropdown.classList.remove('show');
+      }
+    }
+}
+
+// =================== FULLSCREEN TOGGLE ===================
+function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+}
+
+// =================== DARK MODE TOGGLE ===================
+function toggleDarkMode() {
+    document.body.classList.toggle('dark');
+}
+
+// =================== WINDOW RESIZE HANDLER ===================
+window.addEventListener('resize', () => {
+    if (window.innerWidth >= 1024) {
+      document.getElementById('sidebarOverlay').classList.remove('active');
+      document.getElementById('sidebar').classList.remove('active');
+    }
+    
+    // Re-render tables on resize for responsive layout changes
+    if (!document.getElementById('visitor-page').classList.contains('hidden')) {
+      renderVisitorTable();
+    }
+    if (!document.getElementById('parcel-page').classList.contains('hidden')) {
+      renderParcelTable();
+    }
+    if (!document.getElementById('grievance-page').classList.contains('hidden')) {
+      renderGrievanceTable();
+    }
+    if (!document.getElementById('health-reports-page').classList.contains('hidden')) {
+      renderHealthReportTable();
+    }
+    if (!document.getElementById('vaccination-reports-page').classList.contains('hidden')) {
+      renderVaccinationReportTable();
+    }
+});
+
+function closeSidebarOnMobile() {
+    if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.remove('active');
+        document.getElementById('sidebarOverlay').classList.remove('active');
+    }
+}
+// Add this to your existing JavaScript
+function handleTabResponsive() {
+  const tabButtons = document.querySelectorAll('.tab-btn');
+  const screenWidth = window.innerWidth;
+  
+  tabButtons.forEach(btn => {
+    const icon = btn.querySelector('i');
+    const text = btn.querySelector('span');
+    
+    if (screenWidth <= 480) {
+      // Hide text on very small screens
+      if (text) text.style.display = 'inline';
+      if (icon) icon.style.marginRight = '';
+    } else {
+      // Show text on larger screens
+      if (text) text.style.display = 'inline';
+      if (icon) icon.style.marginRight = '';
+    }
+  });
+}
+
+// Call on load and resize
+document.addEventListener('DOMContentLoaded', function() {
+  handleTabResponsive();
+  window.addEventListener('resize', handleTabResponsive);
+});
+</script>
+</body>
+</html>
